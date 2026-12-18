@@ -1,0 +1,119 @@
+---
+import { locales, type Locale } from '../i18n/ui';
+import { homePath, localeNames, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Locale;
+  alternates: Record<Locale, string>;
+}
+
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const home = homePath(lang);
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__brand" href={home} aria-label="duar.ch — André Duarch">
+      duar<span class="site-header__dot">.</span>ch
+    </a>
+
+    <nav class="site-header__nav" aria-label="Principal">
+      <a href={`${home}#projetos`}>{t('nav.projects')}</a>
+      <a href={`${home}#como-trabalho`}>{t('nav.howIWork')}</a>
+      <a href={`${home}#trajetoria`}>{t('nav.journey')}</a>
+      <a href={`${home}#contato`}>{t('nav.contact')}</a>
+    </nav>
+
+    <nav class="site-header__langs" aria-label={t('nav.language')}>
+      {
+        locales.map((loc) => (
+          <a
+            href={alternates[loc]}
+            hreflang={loc}
+            aria-current={loc === lang ? 'page' : undefined}
+            class={loc === lang ? 'is-current' : undefined}
+          >
+            {loc.toUpperCase()}
+            <span class="sr-only"> — {localeNames[loc]}</span>
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(15 15 15 / 0.92);
+    backdrop-filter: blur(8px);
+    color: var(--paper);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding-block: 0.75rem;
+  }
+
+  .site-header__brand {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--paper);
+    text-decoration: none;
+    margin-right: auto;
+  }
+
+  .site-header__dot {
+    color: var(--green);
+  }
+
+  .site-header__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .site-header__nav a {
+    color: var(--paper);
+    text-decoration: none;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    padding: 0.4rem 0.2rem;
+  }
+
+  .site-header__nav a:hover {
+    text-decoration: underline;
+  }
+
+  .site-header__langs {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .site-header__langs a {
+    color: var(--muted-on-dark);
+    text-decoration: none;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.4rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+
+  .site-header__langs a:hover {
+    color: var(--paper);
+  }
+
+  .site-header__langs a.is-current {
+    color: var(--paper);
+    border-color: var(--green);
+  }
+</style>

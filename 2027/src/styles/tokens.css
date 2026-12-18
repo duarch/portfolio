@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Design tokens — identidade preservada do portfólio duar.ch (2026 → 2027)
+   Fonte: estudo da Fase 0 (cores, fontes e raio são legado da trajetória).
+   ========================================================================== */
+
+:root {
+  /* Cores da marca */
+  --ink: #0f0f0f; /* preto base */
+  --paper: #f5f5f5; /* branco base */
+  --blue: #3a86ff; /* azul de ação */
+  --green: #2ecc71; /* verde de encaixe/sucesso */
+  --navy: #002d88; /* gradiente: início */
+  --purple: #5b0069; /* gradiente: fim */
+  --gradient-brand: linear-gradient(135deg, var(--navy), var(--purple));
+
+  /* Derivados (contraste AA verificado sobre --paper e --ink) */
+  --blue-deep: #0b5ed7; /* azul para texto sobre fundo claro */
+  --ink-soft: #2b2b2b;
+  --muted-on-light: #4d4d4d;
+  --muted-on-dark: #c9c9c9;
+  --line-on-light: #d9d9d9;
+  --line-on-dark: #333333;
+  --card-on-dark: #1a1a1a;
+  --focus: #ffb703; /* anel de foco visível nos dois temas */
+
+  /* Tipografia — Geom é a fonte de títulos do legado; os arquivos
+     licenciados entram na Fase 3/5 (TODO). Até lá, Space Grotesk assume
+     os títulos sem mudar a hierarquia. */
+  --font-display: "Geom", "Space Grotesk", "Sora", system-ui, sans-serif;
+  --font-body: "Sora", "Space Grotesk", system-ui, sans-serif;
+  --font-ui: "Space Grotesk", "Sora", system-ui, sans-serif;
+
+  /* Forma */
+  --radius: 24px; /* raio assinatura do site atual */
+  --radius-sm: 12px;
+
+  /* Espaçamento e largura */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-6: 6rem;
+  --content-max: 72rem;
+
+  /* Movimento — tokens do estudo (três eases, três durações).
+     entrada = chegar · transição = viajar · encaixe = pousar. */
+  --ease-entrada: cubic-bezier(0.16, 1, 0.3, 1); /* expo.out */
+  --ease-transicao: cubic-bezier(0.65, 0, 0.35, 1); /* power3.inOut */
+  --ease-encaixe: cubic-bezier(0.34, 1.56, 0.64, 1); /* back.out(1.5) */
+  --dur-micro: 0.2s;
+  --dur-padrao: 0.45s;
+  --dur-cena: 0.8s;
+}

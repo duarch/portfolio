@@ -1,0 +1,20 @@
+---
+import { getCollection, render } from 'astro:content';
+import CaseLayout from '../../../layouts/CaseLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('cases', (entry) => entry.data.lang === 'es');
+  return entries.map((entry) => ({
+    params: { slug: entry.id.split('/').pop() },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const slug = entry.id.split('/').pop() ?? entry.id;
+const { Content } = await render(entry);
+---
+
+<CaseLayout entry={entry} slug={slug}>
+  <Content />
+</CaseLayout>

@@ -1,0 +1,226 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroPuzzle from './HeroPuzzle';
+import ProjectCard from './ProjectCard.astro';
+import type { Locale } from '../i18n/ui';
+import { casePath, homeAlternates, useTranslations } from '../i18n/utils';
+import { personJsonLd } from '../lib/seo';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Cards da home vêm da coleção: mesma fonte das páginas de case.
+const cases = (await getCollection('cases', (entry) => entry.data.lang === lang)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const puzzleLabels = {
+  assemble: t('hero.puzzle.assemble'),
+  reset: t('hero.puzzle.reset'),
+  progress: t('hero.puzzle.progress'),
+  complete: t('hero.puzzle.complete'),
+  piece: t('hero.puzzle.pieceLabel'),
+  fit: t('hero.puzzle.fit'),
+  unfit: t('hero.puzzle.unfit'),
+  missingPiece: t('hero.puzzle.missingPiece'),
+  caption: t('hero.puzzle.caption'),
+};
+
+const steps = [1, 2, 3, 4] as const;
+const eras = [1, 2, 3, 4] as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={t('meta.title')}
+  description={t('meta.description')}
+  alternates={homeAlternates()}
+  jsonLd={[personJsonLd(lang)]}
+>
+  {/* Hero — H1 em HTML é o LCP; o island do tabuleiro hidrata depois. */}
+  <section class="section section--brand hero">
+    <div class="container">
+      <p class="eyebrow">{t('hero.eyebrow')}</p>
+      <h1>{t('hero.title')}</h1>
+      <p class="lead">{t('hero.lead')}</p>
+      <div class="cta-row">
+        <a class="btn btn--primary" href="#projetos">{t('hero.cta.projects')}</a>
+        {/* Currículos vivem em /resume (intocado na migração). */}
+        <a class="btn btn--ghost-light" href={`/resume/${lang}/`}>{t('hero.cta.resume')}</a>
+        <a class="btn btn--green" href="#contato">{t('hero.cta.hire')}</a>
+      </div>
+      <HeroPuzzle client:load labels={puzzleLabels} />
+    </div>
+  </section>
+
+  <section class="section" id="projetos">
+    <div class="container">
+      <h2>{t('projects.title')}</h2>
+      <p class="lead">{t('projects.lead')}</p>
+      <div class="card-grid">
+        {
+          cases.map((entry) => (
+            <ProjectCard
+              lang={lang}
+              title={entry.data.title}
+              description={entry.data.description}
+              result={entry.data.results[0]}
+              stack={entry.data.stack}
+              year={entry.data.year}
+              stub={entry.data.status === 'stub'}
+              href={casePath(lang, entry.id.split('/').pop() ?? entry.id)}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="como-trabalho">
+    <div class="container">
+      <h2>{t('how.title')}</h2>
+      <p class="lead">{t('how.lead')}</p>
+      <ol class="steps">
+        {
+          steps.map((n) => (
+            <li class="steps__item">
+              <p class="steps__number" aria-hidden="true">
+                {n}
+              </p>
+              <h3>{t(`how.step${n}.title` as const)}</h3>
+              <p>{t(`how.step${n}.text` as const)}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="steps__types">{t('how.types')}</p>
+    </div>
+  </section>
+
+  <section class="section" id="trajetoria">
+    <div class="container">
+      <h2>{t('journey.title')}</h2>
+      <p class="lead">{t('journey.lead')}</p>
+      <ol class="journey">
+        {
+          eras.map((n) => (
+            <li class:list={['journey__era', n === 4 && 'is-missing']}>
+              <p class="journey__period">{t(`journey.era${n}.period` as const)}</p>
+              <h3>{t(`journey.era${n}.title` as const)}</h3>
+              <p>{t(`journey.era${n}.text` as const)}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="contato">
+    <div class="container">
+      <h2>{t('contact.title')}</h2>
+      <p class="lead">{t('contact.lead')}</p>
+      <div class="contact-grid">
+        <article class="contact-card">
+          <h3>{t('contact.jobs.title')}</h3>
+          <p>{t('contact.jobs.text')}</p>
+          <a class="btn btn--primary" href={`/resume/${lang}/`}>
+            {t('contact.jobs.cta')}
+          </a>
+          {/* TODO(André): e-mail e LinkedIn reais para vagas. */}
+        </article>
+        <article class="contact-card">
+          <h3>{t('contact.projects.title')}</h3>
+          <p>{t('contact.projects.text')}</p>
+          {/* TODO(André): WhatsApp real para projetos (confirmar antes
+              a compatibilidade com o vínculo empregatício). */}
+          <a class="btn btn--green" href="#contato">{t('contact.projects.cta')}</a>
+        </article>
+      </div>
+      <p class="contact-availability">{t('contact.availability')}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-top: var(--space-5);
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-4) 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-3);
+  }
+
+  .steps__item {
+    background: var(--card-on-dark);
+    border: 1px solid var(--line-on-dark);
+    border-radius: var(--radius);
+    padding: var(--space-3);
+  }
+
+  .steps__number {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green);
+    margin: 0;
+  }
+
+  .steps__types {
+    margin-top: var(--space-3);
+    color: var(--muted-on-dark);
+  }
+
+  .journey {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-4) 0 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .journey__era {
+    border-left: 4px solid var(--blue);
+    padding-left: var(--space-3);
+  }
+
+  .journey__era.is-missing {
+    border-left-style: dashed;
+    border-left-color: var(--green);
+  }
+
+  .journey__period {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    color: var(--blue-deep);
+    margin-bottom: 0.25rem;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .contact-card {
+    background: var(--card-on-dark);
+    border: 1px solid var(--line-on-dark);
+    border-radius: var(--radius);
+    padding: var(--space-3);
+  }
+
+  .contact-availability {
+    margin-top: var(--space-3);
+    color: var(--muted-on-dark);
+  }
+</style>

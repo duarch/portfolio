@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <!-- Placeholder de OG (Fase 2). TODO(Fase 5): gerar PNG 1200×630 por case no build. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#002d88"/>
+      <stop offset="0.55" stop-color="#3a86ff"/>
+      <stop offset="1" stop-color="#5b0069"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <text x="80" y="300" font-family="Space Grotesk, Sora, sans-serif" font-size="84" font-weight="700" fill="#f5f5f5">duar.ch</text>
+  <text x="80" y="380" font-family="Sora, sans-serif" font-size="40" fill="#f5f5f5">Sou a peça que falta no seu time</text>
+  <text x="80" y="440" font-family="Sora, sans-serif" font-size="28" fill="#cfe4ff">André Duarch · desenvolvedor full-stack</text>
+</svg>

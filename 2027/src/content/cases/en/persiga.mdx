@@ -1,0 +1,82 @@
+---
+title: 'Persiga — the daily 7-letter word game'
+description: 'A Portuguese word-guessing game published on the App Store and Google Play. One word a day, seven guesses, 100% offline, no ads and no AI.'
+lang: 'en'
+translationKey: 'persiga'
+order: 1
+role: 'Sole product developer'
+year: 2026
+stack:
+  - 'React'
+  - 'TypeScript'
+  - 'Tailwind CSS (web)'
+  - 'Docker'
+  - 'iOS/Android publishing'
+results:
+  - 'Published and maintained on both app stores since October/November 2026'
+  - 'A 100% offline daily ritual: no accounts, no ads, no network calls to play'
+  - 'The mobile rewrite replaced the inherited base with its own architecture'
+links:
+  live: 'https://persiga.duar.ch/'
+  appStore: 'https://apps.apple.com/app/id6824637285'
+  googlePlay: 'https://play.google.com/store/apps/details?id=com.duarch.persiga'
+metrics:
+  - value: '7'
+    label: 'letters per word, 7 guesses a day'
+    source: 'Store listings and landing page, verified 2026-12-18'
+  - value: 'v1.2.4'
+    label: 'current store version'
+    source: 'App Store and Google Play, 2026-11-24'
+  - value: '0'
+    label: 'ads and user accounts'
+    source: 'Store listings, verified 2026-12-18'
+  - value: '2 + web'
+    label: 'app stores published, plus a landing page with a playable demo'
+    source: 'App Store (since 2026-10-29) and Google Play (since 2026-11-09)'
+status: 'published'
+---
+
+## The problem
+
+Daily 7-letter word games in Portuguese were rare, and the existing ones
+depended on a connection, accounts or ads. The challenge was a fair daily
+ritual: a curated dictionary, balanced difficulty and sharing that
+celebrates without spoiling anyone else's game.
+
+## My role
+
+Sole developer of the product — interface, game logic, mobile experience,
+publishing infrastructure and cross-platform configuration.
+
+## From clone to product: the rewrite
+
+Persiga began as a web adaptation of an open-source word-game base — the
+right start to validate the idea, but the inherited base limited what the
+product could become. Today's mobile app is a **complete rewrite**, built
+from scratch for iOS and Android: replacing the inherited base with its own
+architecture was the engineering decision that turned a clone into a
+product.
+
+The Persiga repository is private by product decision, so this case links
+only the app stores and the public landing page.
+
+## Decisions
+
+- **A curated Portuguese 7-letter dictionary** for answers and valid
+  guesses — the heart of the game is data, not screen.
+- **Light, dark and high-contrast themes**: accessibility as a feature,
+  not a patch.
+- **Streak statistics and guess distribution**, so the daily ritual has a
+  memory.
+- **Spoiler-free emoji-grid sharing**: the result travels, the word does not.
+- **A backup code that travels between web and mobile**: progress crosses
+  platforms with no account and no server.
+- **"No shortcuts. No AI."** — no automatic help during play. Any analysis
+  happens after the game, computed locally.
+
+## Results
+
+Live on the App Store (since October 2026) and Google Play (since November
+2026), at version 1.2.4, plus a landing page with a playable demo. It works
+100% offline, with no sign-up and no ads — a complete product, from
+dictionary to store publishing, maintained by one person.

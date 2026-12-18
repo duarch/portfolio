@@ -1,0 +1,64 @@
+---
+title: 'Canindé Color Explorer — a paleta da arara, cor a cor'
+description: 'Experiência interativa que mapeia a fotografia de uma arara-canindé em regiões clicáveis, revelando os tokens de cor do tema open-source Canindé.'
+lang: 'pt'
+translationKey: 'caninde'
+order: 3
+role: 'Desenvolvedor único'
+year: 2026
+stack:
+  - 'Angular 18'
+  - 'TypeScript'
+  - 'Konva.js'
+  - 'SCSS'
+  - 'JSON de geometria'
+  - 'Vercel'
+results:
+  - 'Vitrine interativa de um tema instalável: o Canindé já está no VS Code Marketplace'
+  - 'Geometria normalizada em JSON: a anotação sobrevive a qualquer tamanho de tela'
+  - 'Contraste WCAG verificado no build do tema, não prometido em texto'
+links:
+  live: 'https://caninde.duar.ch/'
+  repo: 'https://github.com/caninde-theme/caninde-color-explorer'
+  marketplace: 'https://marketplace.visualstudio.com/items?itemName=caninde-theme.caninde'
+metrics:
+  - value: '5026×3351'
+    label: 'fotografia anotada com polígonos normalizados'
+    source: 'Repositório do Explorer, 2026-12-18'
+  - value: '7:1'
+    label: 'contraste mínimo de texto verificado no build do tema'
+    source: 'Pipeline do Canindé Theme (WCAG AA)'
+  - value: '2026-10-31'
+    label: 'tema publicado no VS Code Marketplace e Open VSX'
+    source: 'Marketplace e Open VSX, verificados em 2026-12-18'
+status: 'stub'
+---
+
+{/* TODO(André): completar os polígonos das 22 regiões mapeadas (hoje 6,
+    com 5 das 9 cores alcançáveis) e confirmar o crédito/licença da foto
+    antes de promover este case a "published". */}
+
+## O problema
+
+Um tema de cores precisa ser compreendido, não só listado. Mostrar de onde
+cada cor vem — a pena, o bico, o peito — exige uma ponte entre a fotografia
+e o sistema de tokens.
+
+## Decisões
+
+- **Polígonos normalizados em JSON** sobre a fotografia: a anotação
+  sobrevive a qualquer tela, do celular ao monitor.
+- **Konva para hit-testing preciso** de polígonos complexos em canvas.
+- **Duas gramáticas de interação**: hover com pin no desktop e um modo de
+  exploração touch no mobile, com orientação guiada — hover não existe no
+  toque, então o mobile ganhou um gesto próprio.
+- **Cores derivadas em OKLCH** a partir de tokens-semente, com papéis
+  semânticos (`syntax.keyword`, `ansi.red`) e contraste verificado no build.
+
+## O sistema por trás da vitrine
+
+O Explorer é a vitrine interativa do **Canindé Theme**, tema open-source
+inspirado na arara-canindé e já publicado no VS Code Marketplace e no Open
+VSX. A anotação fotográfica está em conclusão — as regiões restantes entram
+na próxima iteração — e o case assume isso com a mesma transparência que o
+tema aplica às cores.

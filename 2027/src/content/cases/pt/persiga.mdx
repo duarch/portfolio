@@ -1,0 +1,87 @@
+---
+title: 'Persiga — o jogo diário de palavras de 7 letras'
+description: 'Jogo de adivinhação de palavras em português, publicado na App Store e no Google Play. Uma palavra por dia, sete tentativas, 100% offline, sem anúncios e sem IA.'
+lang: 'pt'
+translationKey: 'persiga'
+order: 1
+role: 'Desenvolvedor único do produto'
+year: 2026
+stack:
+  - 'React'
+  - 'TypeScript'
+  - 'Tailwind CSS (web)'
+  - 'Docker'
+  - 'Publicação iOS/Android'
+results:
+  - 'Produto publicado e mantido nas duas lojas desde outubro/novembro de 2026'
+  - 'Ritual diário 100% offline: nenhuma conta, nenhum anúncio, nenhuma chamada de rede para jogar'
+  - 'A reescrita mobile trocou a base herdada por arquitetura própria'
+links:
+  live: 'https://persiga.duar.ch/'
+  appStore: 'https://apps.apple.com/app/id6824637285'
+  googlePlay: 'https://play.google.com/store/apps/details?id=com.duarch.persiga'
+metrics:
+  - value: '7'
+    label: 'letras por palavra, 7 tentativas por dia'
+    source: 'Fichas das lojas e landing, verificadas em 2026-12-18'
+  - value: 'v1.2.4'
+    label: 'versão atual nas lojas'
+    source: 'App Store e Google Play, 2026-11-24'
+  - value: '0'
+    label: 'anúncios e contas de usuário'
+    source: 'Fichas das lojas, verificadas em 2026-12-18'
+  - value: '2 + web'
+    label: 'lojas publicadas, além da landing com demo jogável'
+    source: 'App Store (desde 2026-10-29) e Google Play (desde 2026-11-09)'
+status: 'published'
+---
+
+{/* TODO(André): confirmar a stack mobile declarada (React Native/Expo)
+    para nomeá-la aqui; hoje a lista segue o que é publicamente defensável.
+    TODO: tamanho da wordlist, para um número de dicionário no case. */}
+
+## O problema
+
+Jogos de palavras diários em português com 7 letras eram raros, e os
+existentes dependiam de conexão, contas ou anúncios. O desafio era criar um
+ritual diário justo: dicionário curado, dificuldade equilibrada e um
+compartilhamento que celebra sem estragar o jogo dos outros.
+
+## Meu papel
+
+Desenvolvedor único do produto — interface, lógica do jogo, experiência
+mobile, infraestrutura de publicação e configuração multiplataforma.
+
+## De clone a produto: a reescrita
+
+O Persiga nasceu como adaptação web de uma base open-source de jogo de
+palavras. Foi o começo certo para validar a ideia, mas a base herdada
+limitava o que o produto podia ser. O aplicativo mobile atual é uma
+**reescrita completa**, feita do zero para iOS e Android: trocar a base
+herdada por arquitetura própria foi a decisão de engenharia que transformou
+um clone em produto.
+
+O repositório do Persiga é privado por decisão de produto; por isso este
+case linka apenas as lojas e a landing pública.
+
+## Decisões
+
+- **Dicionário português de 7 letras curado** para respostas e palpites
+  válidos — o coração do jogo é dado, não tela.
+- **Temas claro, escuro e alto contraste**: acessibilidade como feature,
+  não como remendo.
+- **Estatísticas com sequência e distribuição de tentativas**, para o ritual
+  diário ter memória.
+- **Compartilhamento em grade de emojis sem spoiler**: o resultado viaja,
+  a palavra não.
+- **Backup por código compatível entre web e mobile**: o progresso atravessa
+  plataformas sem conta e sem servidor.
+- **"Sem atalhos. Sem IA."** — nenhuma ajuda automática durante o jogo.
+  Qualquer análise acontece depois da partida, calculada localmente.
+
+## Resultado
+
+Publicado na App Store (desde outubro de 2026) e no Google Play (desde
+novembro de 2026), na versão 1.2.4, além da landing com demo jogável.
+Funciona 100% offline, sem cadastro e sem anúncios — um produto completo,
+do dicionário à publicação nas lojas, mantido por uma pessoa.

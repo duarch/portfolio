@@ -1,0 +1,27 @@
+---
+// Raiz (da base): redireciona para o idioma padrão (/pt/).
+// Sem redirect automático por idioma do navegador (decisão de SEO):
+// quem quer EN/ES usa o seletor, e buscadores veem o x-default.
+// No preview a raiz é /2027/ e o destino /2027/pt/; no cutover, / → /pt/.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isPreview = base !== '';
+const abs = (path: string) => `https://duar.ch${base}${path}`;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>duar.ch — André Duarch</title>
+    <meta http-equiv="refresh" content={`0; url=${base}/pt/`} />
+    {isPreview && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={abs('/pt/')} />
+    <link rel="alternate" hreflang="pt-BR" href={abs('/pt/')} />
+    <link rel="alternate" hreflang="en" href={abs('/en/')} />
+    <link rel="alternate" hreflang="es" href={abs('/es/')} />
+    <link rel="alternate" hreflang="x-default" href={abs('/pt/')} />
+  </head>
+  <body>
+    <p><a href={`${base}/pt/`}>duar.ch — André Duarch</a></p>
+  </body>
+</html>

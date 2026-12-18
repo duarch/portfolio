@@ -1,0 +1,57 @@
+---
+title: 'Siglas Brasília-DF — busca instantânea para decifrar a capital'
+description: 'Catálogo pesquisável de 206 siglas de endereçamento e serviços do Distrito Federal, com busca tolerante a erros e ranking por relevância — sem backend.'
+lang: 'pt'
+translationKey: 'siglas'
+order: 2
+role: 'Desenvolvedor único'
+year: 2026
+stack:
+  - 'Next.js 16'
+  - 'React 19'
+  - 'TypeScript'
+  - 'Tailwind CSS 4'
+  - 'JSON versionado'
+  - 'Vercel'
+results:
+  - '206 entradas pesquisáveis com zero requisições de busca'
+  - 'Busca tolerante a acentos e erros de digitação, com ranking por relevância'
+  - 'Arquitetura 100% estática: custo de operação zero'
+links:
+  live: 'https://siglas.duar.ch/'
+  repo: 'https://github.com/duarch/siglas'
+metrics:
+  - value: '206'
+    label: 'entradas no catálogo'
+    source: 'Dataset do repositório, contado em 2026-12-18'
+  - value: '17 / 27'
+    label: 'categorias e regiões do DF'
+    source: 'Dataset do repositório, 2026-12-18'
+  - value: '0'
+    label: 'requisições de busca (tudo no navegador)'
+    source: 'Arquitetura do projeto: exportação estática, sem backend'
+status: 'stub'
+---
+
+## O problema
+
+Brasília se comunica por siglas — EPNB, EPTG, SHLN — em endereços,
+transporte e serviços públicos. Quem não conhece o código local perde
+tempo ou erra o caminho.
+
+## Decisões
+
+- **Dataset JSON versionado como fonte única**: a curadoria acontece por
+  pull request, não por banco de dados. O conteúdo é o produto.
+- **Busca escrita à mão**, com normalização de acentos e ranking em quatro
+  níveis — exato, prefixo, contexto e fuzzy por distância de Levenshtein.
+  O ranking é a feature; biblioteca pronta não entregaria esse desenho.
+- **Arquitetura 100% estática**: velocidade total e custo zero, com a busca
+  rodando no cliente.
+
+## Em curadoria
+
+O catálogo está **em curadoria contínua**: cada entrada indica sua fonte e
+passa por validação contra fontes oficiais. Preferimos dizer isso com
+transparência a fingir um catálogo fechado — dado honesto é parte do
+produto.
