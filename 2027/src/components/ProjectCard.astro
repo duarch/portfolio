@@ -1,0 +1,31 @@
+---
+import type { Locale } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  result?: string;
+  stack: string[];
+  year: number;
+  stub: boolean;
+  href: string;
+}
+
+const { lang, title, description, result, stack, year, stub, href } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<article class="card">
+  <h3><a href={href}>{title}</a></h3>
+  <p>{description}</p>
+  {result && <p class="card-result">{result}</p>}
+  <ul class="tag-list" aria-label={t('case.stack')}>
+    {stack.slice(0, 4).map((tech) => <li>{tech}</li>)}
+  </ul>
+  <p class="card-meta">
+    {year} · <a href={href}>{t('projects.readCase')}</a>
+    {stub && <> · {t('projects.stubBadge')}</>}
+  </p>
+</article>

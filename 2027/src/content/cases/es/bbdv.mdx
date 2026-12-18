@@ -1,0 +1,57 @@
+---
+title: '@duarch/bbdv — el dígito verificador de Banco do Brasil en 2 KB'
+description: 'Paquete npm sin dependencias que calcula y valida el dígito verificador de agencias y cuentas de Banco do Brasil por módulo 11 — biblioteca, CLI y tipos TypeScript.'
+lang: 'es'
+translationKey: 'bbdv'
+order: 4
+role: 'Desarrollador y mantenedor único'
+year: 2026
+stack:
+  - 'JavaScript (ESM + CommonJS)'
+  - 'Tipos TypeScript'
+  - 'Node.js ≥18'
+  - 'npm'
+results:
+  - 'Dominio bancario convertido en herramienta pública y reutilizable'
+  - 'API mínima y predecible: tres funciones, cero dependencias, dígito siempre string'
+  - 'Publicado con pruebas automatizadas y CI bajo MIT'
+links:
+  npm: 'https://www.npmjs.com/package/@duarch/bbdv'
+  repo: 'https://github.com/duarch/bbdv'
+metrics:
+  - value: '~2 KB'
+    label: 'de fuente (6.929 bytes descomprimido)'
+    source: 'npm registry, verificado el 2026-12-18'
+  - value: '0'
+    label: 'dependencias'
+    source: 'Manifiesto del paquete, 2026-12-18'
+  - value: 'v1.0.0'
+    label: 'publicada el 2026-12-11'
+    source: 'npm registry'
+status: 'stub'
+---
+
+## El problema
+
+Validar agencia y cuenta de Banco do Brasil es una necesidad recurrente en
+sistemas financieros brasileños — y cada proyecto reimplementaba el módulo
+11 a su manera, repitiendo los mismos errores de borde: el dígito "X", los
+ceros a la izquierda, la entrada con puntuación.
+
+## Decisiones
+
+- **API mínima de tres funciones** — `calcular`, `validar`, `formatar` — más
+  una CLI (`npx @duarch/bbdv 1234` → `1234-3`).
+- **El dígito verificador siempre es string**, porque puede ser "X";
+  `validar` nunca lanza excepción; la entrada tolera puntos, espacios y guion.
+- **ESM + CommonJS + tipos TypeScript escritos a mano**, Node ≥18 y navegador.
+
+## Próximos pasos — una familia de validadores
+
+Cada banco brasileño calcula su dígito verificador de una forma: Caixa
+incluye el código de operación en el módulo 11, Itaú usa módulo 10 estilo
+Luhn sobre agencia+cuenta, Bradesco usa pesos 2–7 y la letra "P". La hoja
+de ruta de bbdv es crecer como familia: un núcleo compartido (normalización,
+errores predecibles, CLI) con módulos por banco — Caixa, Itaú, Bradesco y
+Santander — manteniendo intacta la API actual de Banco do Brasil. Cero
+dependencias sigue siendo la regla.

@@ -1,0 +1,52 @@
+---
+title: 'Siglas Brasília-DF — búsqueda instantánea para descifrar la capital'
+description: 'Catálogo buscable de 206 siglas de direccionamiento y servicios del Distrito Federal, con búsqueda tolerante a errores y ranking por relevancia — sin backend.'
+lang: 'es'
+translationKey: 'siglas'
+order: 2
+role: 'Desarrollador único'
+year: 2026
+stack:
+  - 'Next.js 16'
+  - 'React 19'
+  - 'TypeScript'
+  - 'Tailwind CSS 4'
+  - 'JSON versionado'
+  - 'Vercel'
+results:
+  - '206 entradas buscables con cero peticiones de búsqueda'
+  - 'Búsqueda tolerante a acentos y errores, con ranking por relevancia'
+  - 'Arquitectura 100% estática: costo de operación cero'
+links:
+  live: 'https://siglas.duar.ch/'
+  repo: 'https://github.com/duarch/siglas'
+metrics:
+  - value: '206'
+    label: 'entradas en el catálogo'
+    source: 'Dataset del repositorio, contado el 2026-12-18'
+  - value: '17 / 27'
+    label: 'categorías y regiones del DF'
+    source: 'Dataset del repositorio, 2026-12-18'
+status: 'stub'
+---
+
+## El problema
+
+Brasilia se comunica con siglas — EPNB, EPTG, SHLN — en direcciones,
+transporte y servicios públicos. Quien no conoce el código local pierde
+tiempo o se equivoca de camino.
+
+## Decisiones
+
+- **Dataset JSON versionado como fuente única**: la curaduría ocurre por
+  pull request, no por base de datos. El contenido es el producto.
+- **Búsqueda escrita a mano**, con normalización de acentos y ranking en
+  cuatro niveles — exacto, prefijo, contexto y fuzzy por distancia de
+  Levenshtein.
+- **Arquitectura 100% estática**: velocidad total y costo cero.
+
+## En curaduría
+
+El catálogo está **en curaduría continua**: cada entrada indica su fuente y
+pasa por validación contra fuentes oficiales. Preferimos decirlo con
+transparencia: el dato honesto es parte del producto.

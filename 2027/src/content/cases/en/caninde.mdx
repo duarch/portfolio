@@ -1,0 +1,61 @@
+---
+title: 'Canindé Color Explorer — the macaw palette, color by color'
+description: 'An interactive experience mapping a blue-and-yellow macaw photograph into clickable regions that reveal the Canindé open-source theme color tokens.'
+lang: 'en'
+translationKey: 'caninde'
+order: 3
+role: 'Sole developer'
+year: 2026
+stack:
+  - 'Angular 18'
+  - 'TypeScript'
+  - 'Konva.js'
+  - 'SCSS'
+  - 'JSON geometry'
+  - 'Vercel'
+results:
+  - 'Interactive showcase of an installable theme: Canindé is live on the VS Code Marketplace'
+  - 'Normalized JSON geometry: the annotation survives any screen size'
+  - 'WCAG contrast verified in the theme build, not promised in prose'
+links:
+  live: 'https://caninde.duar.ch/'
+  repo: 'https://github.com/caninde-theme/caninde-color-explorer'
+  marketplace: 'https://marketplace.visualstudio.com/items?itemName=caninde-theme.caninde'
+metrics:
+  - value: '5026×3351'
+    label: 'photograph annotated with normalized polygons'
+    source: 'Explorer repository, 2026-12-18'
+  - value: '7:1'
+    label: 'minimum text contrast verified in the theme build'
+    source: 'Canindé Theme pipeline (WCAG AA)'
+  - value: '2026-10-31'
+    label: 'theme published on the VS Code Marketplace and Open VSX'
+    source: 'Marketplace and Open VSX, verified 2026-12-18'
+status: 'stub'
+---
+
+## The problem
+
+A color theme needs to be understood, not just listed. Showing where each
+color comes from — feather, beak, chest — requires a bridge between the
+photograph and the token system.
+
+## Decisions
+
+- **Normalized polygons in JSON** over the photograph: the annotation
+  survives any screen, from phone to monitor.
+- **Konva for precise hit-testing** of complex polygons on canvas.
+- **Two interaction grammars**: hover-and-pin on desktop and a dedicated
+  touch exploration mode on mobile, with guided orientation — hover does
+  not exist on touch, so mobile got its own gesture.
+- **Colors derived in OKLCH** from seed tokens, with semantic roles
+  (`syntax.keyword`, `ansi.red`) and contrast verified at build time.
+
+## The system behind the showcase
+
+The Explorer is the interactive showcase of **Canindé Theme**, an
+open-source theme inspired by the blue-and-yellow macaw and already
+published on the VS Code Marketplace and Open VSX. The photographic
+annotation is being completed — the remaining regions land in the next
+iteration — and this case says so with the same transparency the theme
+applies to its colors.

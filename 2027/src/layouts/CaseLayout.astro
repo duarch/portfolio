@@ -1,0 +1,194 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import type { Locale } from '../i18n/ui';
+import { caseAlternates, homePath, useTranslations } from '../i18n/utils';
+import { caseJsonLd, personJsonLd, SITE_URL } from '../lib/seo';
+
+interface Props {
+  entry: CollectionEntry<'cases'>;
+  slug: string;
+}
+
+const { entry, slug } = Astro.props;
+const lang = entry.data.lang as Locale;
+const t = useTranslations(lang);
+const { data } = entry;
+
+const linkItems = [
+  data.links.live && { href: data.links.live, label: 'Site' },
+  data.links.appStore && { href: data.links.appStore, label: 'App Store' },
+  data.links.googlePlay && { href: data.links.googlePlay, label: 'Google Play' },
+  data.links.npm && { href: data.links.npm, label: 'npm' },
+  data.links.marketplace && { href: data.links.marketplace, label: 'VS Code Marketplace' },
+  data.links.repo && { href: data.links.repo, label: 'GitHub' },
+].filter(Boolean) as { href: string; label: string }[];
+
+const canonical = new URL(caseAlternates(slug)[lang], SITE_URL).href;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${data.title} — André Duarch`}
+  description={data.description}
+  alternates={caseAlternates(slug)}
+  ogType="article"
+  ogImage={data.ogImage}
+  jsonLd={[
+    personJsonLd(lang),
+    caseJsonLd({
+      lang,
+      title: data.title,
+      description: data.description,
+      url: canonical,
+      year: data.year,
+      stack: data.stack,
+    }),
+  ]}
+>
+  <article class="case">
+    <header class="section section--brand case__header">
+      <div class="container">
+        <p class="eyebrow">{data.year} · {data.role}</p>
+        <h1>{data.title}</h1>
+        <p class="lead">{data.description}</p>
+        {data.confidential && <p class="case__badge">{t('case.confidentialBadge')}</p>}
+        {data.status === 'stub' && <p class="case__badge">{t('projects.stubBadge')}</p>}
+      </div>
+    </header>
+
+    <div class="container case__body">
+      {
+        data.metrics.length > 0 && (
+          <section aria-labelledby="case-metrics-title">
+            <h2 id="case-metrics-title">{t('case.metrics')}</h2>
+            <ul class="metrics">
+              {data.metrics.map((metric) => (
+                <li class="metrics__item">
+                  <p class="metrics__value">{metric.value}</p>
+                  <p class="metrics__label">{metric.label}</p>
+                  <p class="metrics__source">{metric.source}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <div class="case__prose">
+        <slot />
+      </div>
+
+      <section aria-labelledby="case-results-title">
+        <h2 id="case-results-title">{t('case.results')}</h2>
+        <ul>
+          {data.results.map((result) => <li>{result}</li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="case-stack-title">
+        <h2 id="case-stack-title">{t('case.stack')}</h2>
+        <ul class="tag-list">
+          {data.stack.map((tech) => <li>{tech}</li>)}
+        </ul>
+      </section>
+
+      {
+        linkItems.length > 0 && (
+          <section aria-labelledby="case-links-title">
+            <h2 id="case-links-title">{t('case.links')}</h2>
+            <div class="cta-row">
+              {linkItems.map((link) => (
+                <a class="btn btn--ghost-dark" href={link.href} rel="noopener">
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {data.status === 'stub' && <p class="case__stub-note">{t('case.stubNote')}</p>}
+
+      <p class="case__back">
+        <a href={`${homePath(lang)}#projetos`}>← {t('case.backToProjects')}</a>
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .case__header {
+    padding-block: var(--space-5);
+  }
+
+  .case__badge {
+    display: inline-block;
+    margin-top: var(--space-2);
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--green);
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .case__body {
+    padding-block: var(--space-4) var(--space-5);
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .metrics {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: var(--space-2);
+  }
+
+  .metrics__item {
+    background: #fff;
+    border: 1px solid var(--line-on-light);
+    border-radius: var(--radius);
+    padding: var(--space-2);
+  }
+
+  .metrics__value {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .metrics__label {
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .metrics__source {
+    font-size: 0.8rem;
+    color: var(--muted-on-light);
+    margin: 0;
+  }
+
+  .case__prose {
+    max-width: 46rem;
+  }
+
+  .case__prose :global(h2) {
+    margin-top: var(--space-4);
+  }
+
+  .case__stub-note {
+    border-left: 4px solid var(--blue);
+    padding-left: var(--space-2);
+    color: var(--muted-on-light);
+  }
+
+  .case__back {
+    font-family: var(--font-ui);
+    font-weight: 600;
+  }
+</style>

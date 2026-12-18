@@ -1,0 +1,55 @@
+---
+title: 'Siglas Brasília-DF — instant search to decode the capital'
+description: 'A searchable catalog of 206 acronyms from Brasília addressing and public services, with error-tolerant search ranked by relevance — no backend.'
+lang: 'en'
+translationKey: 'siglas'
+order: 2
+role: 'Sole developer'
+year: 2026
+stack:
+  - 'Next.js 16'
+  - 'React 19'
+  - 'TypeScript'
+  - 'Tailwind CSS 4'
+  - 'Version-controlled JSON'
+  - 'Vercel'
+results:
+  - '206 searchable entries with zero search requests'
+  - 'Accent- and typo-tolerant search with relevance ranking'
+  - '100% static architecture: zero operating cost'
+links:
+  live: 'https://siglas.duar.ch/'
+  repo: 'https://github.com/duarch/siglas'
+metrics:
+  - value: '206'
+    label: 'catalog entries'
+    source: 'Repository dataset, counted 2026-12-18'
+  - value: '17 / 27'
+    label: 'categories and Federal District regions'
+    source: 'Repository dataset, 2026-12-18'
+  - value: '0'
+    label: 'search requests (everything in the browser)'
+    source: 'Project architecture: static export, no backend'
+status: 'stub'
+---
+
+## The problem
+
+Brasília communicates in acronyms — EPNB, EPTG, SHLN — across addresses,
+transport and public services. Anyone who does not know the local code
+loses time or takes the wrong turn.
+
+## Decisions
+
+- **A version-controlled JSON dataset as the single source**: curation
+  happens by pull request, not by database. The content is the product.
+- **A hand-written search engine** with accent-insensitive normalization and
+  four-level ranking — exact, prefix, context and Levenshtein fuzzy
+  matching. The ranking is the feature.
+- **100% static architecture**: total speed, zero cost, search in the client.
+
+## Under curation
+
+The catalog is **under continuous curation**: every entry names its source
+and is being validated against official sources. We would rather say that
+out loud than pretend a closed catalog — honest data is part of the product.

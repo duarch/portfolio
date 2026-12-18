@@ -1,0 +1,81 @@
+/* Tabuleiro do hero — fallback 2D jogável (Fase 2). */
+
+.hero-puzzle {
+  margin-top: var(--space-4);
+}
+
+.hero-puzzle__board {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.hero-puzzle__slot {
+  fill: rgb(255 255 255 / 0.06);
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.hero-puzzle__piece {
+  cursor: pointer;
+  /* Snap com overshoot contido: token --ease-encaixe (back.out). */
+  transition: transform var(--dur-padrao) var(--ease-encaixe);
+}
+
+.hero-puzzle__piece path {
+  fill: url("#board-art");
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 1.5;
+}
+
+.hero-puzzle__piece:hover path {
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+
+.hero-puzzle__piece:focus-visible {
+  outline: none;
+}
+
+.hero-puzzle__piece:focus-visible path {
+  stroke: var(--focus);
+  stroke-width: 3.5;
+}
+
+/* A peça do André: verde quando encaixada e o tabuleiro completa. */
+.hero-puzzle__piece.is-missing-piece path {
+  stroke: var(--green);
+  stroke-width: 2.5;
+}
+
+.hero-puzzle__piece.is-complete path {
+  fill: var(--green);
+}
+
+.hero-puzzle__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.hero-puzzle__progress {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+
+.hero-puzzle__caption {
+  margin-top: var(--space-2);
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+/* Reduced-motion: encaixe instantâneo, sem voo nem overshoot. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-puzzle__piece {
+    transition: none;
+  }
+}

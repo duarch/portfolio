@@ -1,0 +1,62 @@
+---
+title: '@duarch/bbdv — the Banco do Brasil check digit in 2 KB'
+description: 'A zero-dependency npm package that calculates and validates Banco do Brasil branch and account check digits (modulo 11) — library, CLI and TypeScript types.'
+lang: 'en'
+translationKey: 'bbdv'
+order: 4
+role: 'Sole developer and maintainer'
+year: 2026
+stack:
+  - 'JavaScript (ESM + CommonJS)'
+  - 'TypeScript types'
+  - 'Node.js ≥18'
+  - 'npm'
+results:
+  - 'Banking domain knowledge turned into a public, reusable tool'
+  - 'Minimal, predictable API: three functions, zero dependencies, check digit always a string'
+  - 'Published with automated tests and CI under MIT'
+links:
+  npm: 'https://www.npmjs.com/package/@duarch/bbdv'
+  repo: 'https://github.com/duarch/bbdv'
+metrics:
+  - value: '~2 KB'
+    label: 'of source (6,929 bytes unpacked)'
+    source: 'npm registry, verified 2026-12-18'
+  - value: '0'
+    label: 'dependencies'
+    source: 'Package manifest, 2026-12-18'
+  - value: 'v1.0.0'
+    label: 'published 2026-12-11'
+    source: 'npm registry'
+status: 'stub'
+---
+
+## The problem
+
+Validating Banco do Brasil branch and account numbers is a recurring need
+in Brazilian financial systems — and every project reimplemented modulo 11
+its own way, repeating the same edge-case mistakes: the "X" check digit,
+leading zeros, punctuated input.
+
+## Decisions
+
+- **A minimal three-function API** — `calcular`, `validar`, `formatar` —
+  plus a CLI (`npx @duarch/bbdv 1234` → `1234-3`).
+- **The check digit is always a string**, because it can be "X"; `validar`
+  never throws; input tolerates dots, spaces and hyphens.
+- **ESM + CommonJS + hand-written TypeScript types**, `sideEffects: false`,
+  Node ≥18 and browsers.
+
+This is the bridge case between confidential banking work and open source:
+decades of domain knowledge distilled into a small, correct public tool,
+exposing nothing internal.
+
+## Roadmap — a family of validators
+
+Every Brazilian bank computes its check digit differently: Caixa folds the
+operation code into modulo 11, Itaú uses Luhn-style modulo 10 over
+branch+account, Bradesco uses weights 2–7 and the letter "P". The bbdv
+roadmap grows it into a family: a shared core (input normalization,
+predictable errors, CLI) with per-bank modules — Caixa, Itaú, Bradesco and
+Santander — while keeping today's Banco do Brasil API untouched. Zero
+dependencies remains the rule.

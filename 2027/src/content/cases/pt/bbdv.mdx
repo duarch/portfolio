@@ -1,0 +1,62 @@
+---
+title: '@duarch/bbdv — o dígito verificador do Banco do Brasil em 2 KB'
+description: 'Pacote npm zero-dependências que calcula e valida o dígito verificador de agências e contas do Banco do Brasil pelo módulo 11 — biblioteca, CLI e tipos TypeScript.'
+lang: 'pt'
+translationKey: 'bbdv'
+order: 4
+role: 'Desenvolvedor e mantenedor único'
+year: 2026
+stack:
+  - 'JavaScript (ESM + CommonJS)'
+  - 'Tipos TypeScript'
+  - 'Node.js ≥18'
+  - 'npm'
+results:
+  - 'Domínio bancário transformado em ferramenta pública e reutilizável'
+  - 'API mínima e previsível: três funções, zero dependências, DV sempre string'
+  - 'Publicado com testes automatizados e CI sob licença MIT'
+links:
+  npm: 'https://www.npmjs.com/package/@duarch/bbdv'
+  repo: 'https://github.com/duarch/bbdv'
+metrics:
+  - value: '~2 KB'
+    label: 'de fonte (6.929 bytes descompactado)'
+    source: 'npm registry, verificado em 2026-12-18'
+  - value: '0'
+    label: 'dependências'
+    source: 'package.json do pacote, 2026-12-18'
+  - value: 'v1.0.0'
+    label: 'publicada em 2026-12-11'
+    source: 'npm registry'
+status: 'stub'
+---
+
+## O problema
+
+Validar agência e conta do Banco do Brasil é uma necessidade recorrente em
+sistemas financeiros brasileiros — e cada projeto reimplementava o módulo
+11 do seu jeito, repetindo os mesmos erros de borda: o DV "X", zeros à
+esquerda, entrada com pontuação.
+
+## Decisões
+
+- **API mínima de três funções** — `calcular`, `validar`, `formatar` — mais
+  uma CLI (`npx @duarch/bbdv 1234` → `1234-3`).
+- **DV sempre string**, porque ele pode ser "X"; `validar` nunca lança
+  exceção; entrada tolerante a pontos, espaços e hífen.
+- **ESM + CommonJS + tipos TypeScript escritos à mão**, `sideEffects: false`,
+  Node ≥18 e navegador.
+
+Este é o case-ponte entre o trabalho bancário sigiloso e o open source:
+décadas de domínio destiladas numa ferramenta pública, pequena e correta,
+sem expor nada interno.
+
+## Próximos passos — uma família de validadores
+
+Cada banco brasileiro calcula seu dígito verificador de um jeito: a Caixa
+inclui o código de operação no módulo 11, o Itaú usa módulo 10 estilo Luhn
+sobre agência+conta, o Bradesco usa pesos 2–7 e a letra "P". O roadmap do
+bbdv é crescer como família: um core compartilhado (normalização, erros
+previsíveis, CLI) com módulos por banco — Caixa, Itaú, Bradesco e Santander
+— mantendo a API atual do Banco do Brasil intacta. Zero dependências
+continua sendo a regra.

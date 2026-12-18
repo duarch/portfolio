@@ -1,0 +1,284 @@
+/* ==========================================================================
+   Estilos globais — fundação Fase 2.
+   Seções alternadas claro/escuro (legado), foco sempre visível,
+   movimento reduzido como branch de primeira classe.
+   ========================================================================== */
+
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--space-2);
+}
+
+h1 {
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+}
+
+h2 {
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+p {
+  margin: 0 0 var(--space-2);
+}
+
+a {
+  color: var(--blue-deep);
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Foco visível nunca obscurecido (WCAG 2.4.7 / 2.4.11) */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Skip link: primeiro elemento focável da página */
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  transition: top var(--dur-micro) var(--ease-entrada);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+  color: var(--paper);
+}
+
+.container {
+  width: min(100% - 2 * var(--space-3), var(--content-max));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--space-5);
+}
+
+.section--dark {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.section--dark a {
+  color: #8db9ff;
+}
+
+.section--brand {
+  background: var(--gradient-brand);
+  color: var(--paper);
+}
+
+.eyebrow {
+  font-family: var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}
+
+.lead {
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  max-width: 42rem;
+}
+
+/* Botões — alvos ≥ 44px, raio assinatura */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--dur-micro) var(--ease-entrada),
+    background-color var(--dur-micro) var(--ease-entrada),
+    border-color var(--dur-micro) var(--ease-entrada);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn--primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.btn--primary:hover {
+  background: var(--blue-deep);
+}
+
+.btn--ghost-light {
+  border-color: var(--paper);
+  color: var(--paper);
+  background: transparent;
+}
+
+.btn--ghost-dark {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: transparent;
+}
+
+.btn--green {
+  background: var(--green);
+  color: #06281a;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* Cards de projeto */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.card {
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: #fff;
+  border: 1px solid var(--line-on-light);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  transition:
+    transform var(--dur-padrao) var(--ease-entrada),
+    box-shadow var(--dur-padrao) var(--ease-entrada);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgb(0 0 0 / 0.12);
+}
+
+.card h3 {
+  margin-bottom: 0;
+}
+
+.card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card h3 a:hover {
+  text-decoration: underline;
+}
+
+.card .card-result {
+  font-weight: 600;
+}
+
+.card .card-meta {
+  margin-top: auto;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: var(--muted-on-light);
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  margin: var(--space-1) 0;
+}
+
+.tag-list li {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+/* Movimento reduzido: sem scroll suave, sem transições decorativas.
+   O tabuleiro do hero tem branch próprio no island React. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .btn:hover,
+  .card:hover {
+    transform: none;
+  }
+}
+
+/* Utilitário para texto apenas de leitor de tela */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

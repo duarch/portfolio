@@ -1,0 +1,56 @@
+---
+title: 'Canindé Color Explorer — la paleta del guacamayo, color a color'
+description: 'Experiencia interactiva que mapea la fotografía de un guacamayo azul y amarillo en regiones clicables que revelan los tokens de color del tema open-source Canindé.'
+lang: 'es'
+translationKey: 'caninde'
+order: 3
+role: 'Desarrollador único'
+year: 2026
+stack:
+  - 'Angular 18'
+  - 'TypeScript'
+  - 'Konva.js'
+  - 'SCSS'
+  - 'JSON de geometría'
+  - 'Vercel'
+results:
+  - 'Vitrina interactiva de un tema instalable: Canindé ya está en el VS Code Marketplace'
+  - 'Geometría normalizada en JSON: la anotación sobrevive a cualquier tamaño de pantalla'
+  - 'Contraste WCAG verificado en el build del tema, no prometido en texto'
+links:
+  live: 'https://caninde.duar.ch/'
+  repo: 'https://github.com/caninde-theme/caninde-color-explorer'
+  marketplace: 'https://marketplace.visualstudio.com/items?itemName=caninde-theme.caninde'
+metrics:
+  - value: '5026×3351'
+    label: 'fotografía anotada con polígonos normalizados'
+    source: 'Repositorio del Explorer, 2026-12-18'
+  - value: '7:1'
+    label: 'contraste mínimo de texto verificado en el build del tema'
+    source: 'Pipeline de Canindé Theme (WCAG AA)'
+status: 'stub'
+---
+
+## El problema
+
+Un tema de colores necesita ser comprendido, no solo listado. Mostrar de
+dónde viene cada color — la pluma, el pico, el pecho — exige un puente
+entre la fotografía y el sistema de tokens.
+
+## Decisiones
+
+- **Polígonos normalizados en JSON** sobre la fotografía: la anotación
+  sobrevive a cualquier pantalla.
+- **Konva para hit-testing preciso** de polígonos complejos en canvas.
+- **Dos gramáticas de interacción**: hover con pin en escritorio y un modo
+  de exploración táctil en móvil, con orientación guiada.
+- **Colores derivados en OKLCH** desde tokens semilla, con contraste
+  verificado en el build.
+
+## El sistema detrás de la vitrina
+
+El Explorer es la vitrina interactiva de **Canindé Theme**, tema open-source
+inspirado en el guacamayo azul y amarillo, ya publicado en el VS Code
+Marketplace y en Open VSX. La anotación fotográfica está en conclusión y
+este caso lo asume con la misma transparencia que el tema aplica a sus
+colores.

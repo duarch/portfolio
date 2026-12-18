@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { homeAlternates, homePath, useTranslations } from '../i18n/utils';
+
+// 404 em PT (idioma padrão); o seletor de idioma leva às homes.
+const t = useTranslations('pt');
+---
+
+<BaseLayout
+  lang="pt"
+  title={`${t('notFound.title')} — duar.ch`}
+  description={t('notFound.lead')}
+  alternates={homeAlternates()}
+>
+  <section class="section section--brand">
+    <div class="container">
+      <h1>{t('notFound.title')}</h1>
+      <p class="lead">{t('notFound.lead')}</p>
+      <div class="cta-row">
+        <a class="btn btn--primary" href={homePath('pt')}>{t('notFound.cta')}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

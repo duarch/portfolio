@@ -1,0 +1,68 @@
+---
+import type { Locale } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p class="site-footer__brand">duar<span class="site-footer__dot">.</span>ch</p>
+    <p>{t('footer.rights')}</p>
+
+    <nav class="site-footer__archive" aria-label={t('footer.versions')}>
+      <span>{t('footer.versions')}:</span>
+      {/* Arquivo de versões preservado no cutover (Fase 5). */}
+      <a href="/2021/">2021</a>
+      <a href="/2023/">2023</a>
+      <a href="/2026/">2026</a>
+      <span aria-current="page">2027</span>
+    </nav>
+
+    <p>
+      <a href="https://github.com/duarch/portfolio">{t('footer.source')}</a>
+      · © {year} André Duarch
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: var(--muted-on-dark);
+    padding-block: var(--space-4);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .site-footer__brand {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--paper);
+  }
+
+  .site-footer__dot {
+    color: var(--green);
+  }
+
+  .site-footer__archive {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-family: var(--font-ui);
+  }
+
+  .site-footer a {
+    color: #8db9ff;
+  }
+</style>
