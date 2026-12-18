@@ -60,10 +60,13 @@ svg {
   height: auto;
 }
 
-/* Foco visível nunca obscurecido (WCAG 2.4.7 / 2.4.11) */
+/* Foco visível nunca obscurecido (WCAG 2.4.7 / 2.4.11).
+   Anel duplo: o âmbar sozinho some sobre fundo claro (1.6:1) e o preto
+   sozinho some sobre fundo escuro — juntos, um dos dois sempre contrasta. */
 :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus);
   border-radius: 4px;
 }
 
@@ -149,12 +152,12 @@ svg {
 }
 
 .btn--primary {
-  background: var(--blue);
+  background: var(--blue-action);
   color: #fff;
 }
 
 .btn--primary:hover {
-  background: var(--blue-deep);
+  background: var(--blue-action-hover);
 }
 
 .btn--ghost-light {
@@ -202,9 +205,14 @@ svg {
     box-shadow var(--dur-padrao) var(--ease-entrada);
 }
 
-.card:hover {
+.card:hover,
+.card:focus-within {
   transform: translateY(-4px);
   box-shadow: 0 16px 32px rgb(0 0 0 / 0.12);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .card h3 {

@@ -119,9 +119,10 @@ Decisão do André (2026-12-18): o 2027 nasce como preview público em
 - Com base ≠ `/`, todas as páginas levam `noindex, nofollow` — o
   preview não compete com o site atual nos buscadores. No cutover o
   noindex some sozinho.
-- O deploy combinado vive em `.github/workflows/deploy.yml` na raiz do
-  repo: build legado na raiz + build Astro (desta pasta `2027/`) copiado
-  para `dist/2027`.
+- `.github/workflows/deploy.yml` (neste diretório) é o deploy combinado
+  pronto para o repo: build legado na raiz + build Astro copiado para
+  `dist/2027`. No PR, o app vai para a pasta `2027/` do repo e este
+  workflow substitui o `deploy.yml` atual.
 - Verificado localmente: build com `ASTRO_BASE=/2027` e preview
   respondendo 200 em `/2027/`, `/2027/pt/`, cases EN/ES; canonical e
   hreflang apontando para `https://duar.ch/2027/...`.

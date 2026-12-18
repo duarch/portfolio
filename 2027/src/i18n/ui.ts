@@ -43,6 +43,13 @@ const pt = {
   'hero.puzzle.fit': 'encaixar',
   'hero.puzzle.unfit': 'soltar',
   'hero.puzzle.missingPiece': 'a peça que faltava',
+  'section.puzzle.hint':
+    'Falta uma peça nesta seção. Arraste a peça solta até o buraco — ou toque nela.',
+  'section.puzzle.fit': 'Encaixar a peça desta seção',
+  'section.puzzle.fitted': 'Peça encaixada. Seção completa.',
+  'section.puzzle.progress': 'peças das seções encaixadas',
+  'section.puzzle.complete':
+    'Todas as peças encaixadas. O quebra-cabeça inteiro se completa com você no time.',
   'projects.title': 'Projetos em destaque',
   'projects.lead':
     'Quatro peças completadas do tabuleiro: produto, dados, design system e engenharia de biblioteca. Cada case mostra problema, decisões e resultado com fonte.',
@@ -145,6 +152,13 @@ const en: Dictionary = {
   'hero.puzzle.fit': 'fit',
   'hero.puzzle.unfit': 'release',
   'hero.puzzle.missingPiece': 'the missing piece',
+  'section.puzzle.hint':
+    'A piece is missing in this section. Drag the loose piece into the hole — or tap it.',
+  'section.puzzle.fit': 'Fit this section’s piece',
+  'section.puzzle.fitted': 'Piece fitted. Section complete.',
+  'section.puzzle.progress': 'section pieces fitted',
+  'section.puzzle.complete':
+    'Every piece fitted. The whole puzzle is completed with you on the team.',
   'projects.title': 'Featured projects',
   'projects.lead':
     'Four completed regions of the board: product, data, design system and library engineering. Each case shows the problem, the decisions and results with sources.',
@@ -244,6 +258,13 @@ const es: Dictionary = {
   'hero.puzzle.fit': 'encajar',
   'hero.puzzle.unfit': 'soltar',
   'hero.puzzle.missingPiece': 'la pieza que faltaba',
+  'section.puzzle.hint':
+    'Falta una pieza en esta sección. Arrastra la pieza suelta hasta el hueco — o tócala.',
+  'section.puzzle.fit': 'Encajar la pieza de esta sección',
+  'section.puzzle.fitted': 'Pieza encajada. Sección completa.',
+  'section.puzzle.progress': 'piezas de las secciones encajadas',
+  'section.puzzle.complete':
+    'Todas las piezas encajadas. El rompecabezas entero se completa contigo en el equipo.',
   'projects.title': 'Proyectos destacados',
   'projects.lead':
     'Cuatro regiones completadas del tablero: producto, datos, design system e ingeniería de biblioteca. Cada caso muestra el problema, las decisiones y resultados con fuente.',

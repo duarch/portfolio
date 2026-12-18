@@ -1,0 +1,151 @@
+/* SectionPuzzle — buraco + peça solta por seção.
+   A peça deriva 55% do caminho quando a seção entra na tela
+   (a rolagem promove a montagem) e o usuário completa o gesto. */
+
+.section-puzzle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  border: 1px dashed color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.section-puzzle__stage {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(46vw, 15rem);
+  height: 8.5rem;
+}
+
+.section-puzzle__hole,
+.section-puzzle__placed {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 6.5rem;
+  height: 6.5rem;
+  transform: translateY(-50%);
+}
+
+.section-puzzle__hole svg,
+.section-puzzle__placed svg,
+.section-puzzle__piece svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.section-puzzle__hole-shape {
+  fill: rgb(0 0 0 / 0.14);
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  opacity: 0.75;
+}
+
+.section--dark .section-puzzle__hole-shape {
+  fill: rgb(255 255 255 / 0.08);
+}
+
+.section-puzzle__piece {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 6.5rem;
+  height: 6.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none; /* o arrasto é nosso, não do scroll da página */
+  transform: translateY(-50%) rotate(8deg);
+  transition: transform var(--dur-cena) var(--ease-entrada);
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.35));
+}
+
+.section-puzzle__piece.is-drifted {
+  /* ~55% do vão até o buraco: a rolagem convida, o usuário completa. */
+  transform: translate(-70%, -50%) rotate(-3deg);
+}
+
+.section-puzzle__piece.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  z-index: 3;
+  filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.45));
+}
+
+.section-puzzle__piece:hover {
+  filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.4)) brightness(1.06);
+}
+
+.section-puzzle__piece-edge {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.35);
+  stroke-width: 2;
+}
+
+.section-puzzle__placed {
+  animation: sp-land var(--dur-padrao) var(--ease-encaixe);
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.25));
+}
+
+@keyframes sp-land {
+  0% {
+    transform: translateY(-50%) scale(1.12);
+  }
+  100% {
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+.section-puzzle__text p {
+  margin: 0;
+}
+
+.section-puzzle__progress {
+  margin-top: var(--space-1);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.section-puzzle.is-fitted {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--green) 55%, transparent);
+}
+
+/* Tablet/desktop: a mecânica principal — palco maior, peça maior. */
+@media (min-width: 48rem) {
+  .section-puzzle__stage {
+    width: 19rem;
+    height: 10rem;
+  }
+
+  .section-puzzle__hole,
+  .section-puzzle__placed,
+  .section-puzzle__piece {
+    width: 8rem;
+    height: 8rem;
+  }
+}
+
+/* Movimento reduzido: sem deriva, sem voo — encaixe direto e calmo. */
+@media (prefers-reduced-motion: reduce) {
+  .section-puzzle__piece {
+    transition: none;
+    transform: translateY(-50%) rotate(0deg);
+  }
+
+  .section-puzzle__piece.is-drifted {
+    transform: translateY(-50%) rotate(0deg);
+  }
+
+  .section-puzzle__placed {
+    animation: none;
+  }
+}

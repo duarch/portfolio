@@ -7,6 +7,8 @@ import '@fontsource/sora/600.css';
 import '@fontsource/sora/700.css';
 import '../styles/global.css';
 
+import { ClientRouter } from 'astro:transitions';
+
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { defaultLocale, type Locale } from '../i18n/ui';
@@ -85,6 +87,9 @@ const faviconHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`
         <script type="application/ld+json" set:html={JSON.stringify(data)} />
       ))
     }
+
+    {/* View Transitions: navegação card→case sem recarregar a página. */}
+    <ClientRouter />
   </head>
   <body>
     <a class="skip-link" href="#conteudo">{t('a11y.skipToContent')}</a>
@@ -93,5 +98,8 @@ const faviconHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`
       <slot />
     </main>
     <Footer lang={lang} />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

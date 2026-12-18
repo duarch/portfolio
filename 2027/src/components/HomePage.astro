@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroPuzzle from './HeroPuzzle';
+import SectionPuzzle from './SectionPuzzle';
 import ProjectCard from './ProjectCard.astro';
 import type { Locale } from '../i18n/ui';
 import { casePath, homeAlternates, useTranslations } from '../i18n/utils';
@@ -29,6 +30,14 @@ const puzzleLabels = {
   unfit: t('hero.puzzle.unfit'),
   missingPiece: t('hero.puzzle.missingPiece'),
   caption: t('hero.puzzle.caption'),
+};
+
+const sectionPuzzleLabels = {
+  hint: t('section.puzzle.hint'),
+  fit: t('section.puzzle.fit'),
+  fitted: t('section.puzzle.fitted'),
+  progress: t('section.puzzle.progress'),
+  complete: t('section.puzzle.complete'),
 };
 
 const steps = [1, 2, 3, 4] as const;
@@ -60,9 +69,16 @@ const eras = [1, 2, 3, 4] as const;
 
   <section class="section" id="projetos">
     <div class="container">
-      <h2>{t('projects.title')}</h2>
-      <p class="lead">{t('projects.lead')}</p>
-      <div class="card-grid">
+      <h2 data-reveal>{t('projects.title')}</h2>
+      <p class="lead" data-reveal>{t('projects.lead')}</p>
+      <SectionPuzzle
+        client:visible
+        sectionId="projetos"
+        index={1}
+        total={4}
+        labels={sectionPuzzleLabels}
+      />
+      <div class="card-grid" data-reveal-group>
         {
           cases.map((entry) => (
             <ProjectCard
@@ -83,9 +99,16 @@ const eras = [1, 2, 3, 4] as const;
 
   <section class="section section--dark" id="como-trabalho">
     <div class="container">
-      <h2>{t('how.title')}</h2>
-      <p class="lead">{t('how.lead')}</p>
-      <ol class="steps">
+      <h2 data-reveal>{t('how.title')}</h2>
+      <p class="lead" data-reveal>{t('how.lead')}</p>
+      <SectionPuzzle
+        client:visible
+        sectionId="como-trabalho"
+        index={2}
+        total={4}
+        labels={sectionPuzzleLabels}
+      />
+      <ol class="steps" data-reveal-group>
         {
           steps.map((n) => (
             <li class="steps__item">
@@ -104,8 +127,15 @@ const eras = [1, 2, 3, 4] as const;
 
   <section class="section" id="trajetoria">
     <div class="container">
-      <h2>{t('journey.title')}</h2>
-      <p class="lead">{t('journey.lead')}</p>
+      <h2 data-reveal>{t('journey.title')}</h2>
+      <p class="lead" data-reveal>{t('journey.lead')}</p>
+      <SectionPuzzle
+        client:visible
+        sectionId="trajetoria"
+        index={3}
+        total={4}
+        labels={sectionPuzzleLabels}
+      />
       <ol class="journey">
         {
           eras.map((n) => (
@@ -122,9 +152,16 @@ const eras = [1, 2, 3, 4] as const;
 
   <section class="section section--dark" id="contato">
     <div class="container">
-      <h2>{t('contact.title')}</h2>
-      <p class="lead">{t('contact.lead')}</p>
-      <div class="contact-grid">
+      <h2 data-reveal>{t('contact.title')}</h2>
+      <p class="lead" data-reveal>{t('contact.lead')}</p>
+      <SectionPuzzle
+        client:visible
+        sectionId="contato"
+        index={4}
+        total={4}
+        labels={sectionPuzzleLabels}
+      />
+      <div class="contact-grid" data-reveal-group>
         <article class="contact-card">
           <h3>{t('contact.jobs.title')}</h3>
           <p>{t('contact.jobs.text')}</p>
