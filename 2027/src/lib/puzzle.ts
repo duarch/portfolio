@@ -139,3 +139,33 @@ export function buildBoard(cols = 4, rows = 3, cell = 100): BoardDef {
   }
   return { cols, rows, width: cols * cell, height: rows * cell, pieces };
 }
+
+/**
+ * Path de uma peça única (para os buracos/peças das seções).
+ * Origem no canto superior esquerdo da célula; abas podem ultrapassar
+ * os limites — quem renderiza deve dar respiro no viewBox.
+ */
+export function singlePiecePath(
+  edges: { top: EdgeKind; right: EdgeKind; bottom: EdgeKind; left: EdgeKind },
+  size = 100,
+): string {
+  return [
+    `M 0 0`,
+    edgePath(0, 0, size, 0, edges.top),
+    edgePath(size, 0, size, size, edges.right),
+    edgePath(size, size, 0, size, edges.bottom),
+    edgePath(0, size, 0, 0, edges.left),
+    'Z',
+  ].join(' ');
+}
+
+/** Variações clássicas por seção (determinísticas, uma por buraco). */
+export const SECTION_PIECES: Record<
+  string,
+  { top: EdgeKind; right: EdgeKind; bottom: EdgeKind; left: EdgeKind }
+> = {
+  projetos: { top: 'tab', right: 'blank', bottom: 'tab', left: 'blank' },
+  'como-trabalho': { top: 'blank', right: 'tab', bottom: 'blank', left: 'tab' },
+  trajetoria: { top: 'tab', right: 'tab', bottom: 'blank', left: 'blank' },
+  contato: { top: 'blank', right: 'blank', bottom: 'tab', left: 'tab' },
+};

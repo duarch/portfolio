@@ -4,7 +4,8 @@ import { bcp47 } from '../i18n/utils';
 export const SITE_URL = 'https://duar.ch';
 
 /** OG placeholder absoluto (respeita a base do preview). TODO(Fase 5): PNG por case. */
-export const DEFAULT_OG_IMAGE = `${SITE_URL}${import.meta.env.BASE_URL.replace(/\/$/, '')}/og/og-default.svg`;
+// PNG 1200×630 (SVG não é renderizado por vários scrapers sociais).
+export const DEFAULT_OG_IMAGE = `${SITE_URL}${import.meta.env.BASE_URL.replace(/\/$/, '')}/og/og-default.png`;
 
 const personId = `${SITE_URL}/#andre-duarch`;
 

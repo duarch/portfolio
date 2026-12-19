@@ -15,6 +15,11 @@
 
   /* Derivados (contraste AA verificado sobre --paper e --ink) */
   --blue-deep: #0b5ed7; /* azul para texto sobre fundo claro */
+  /* Azul de ação com texto: #3a86ff com branco dá 3.48:1 (reprova AA);
+     superfícies com texto usam o azul profundo (5.84:1). O --blue puro
+     fica para acentos sem texto (bordas, ícones, peças). */
+  --blue-action: #0b5ed7;
+  --blue-action-hover: #084aab; /* 7.9:1 com branco */
   --ink-soft: #2b2b2b;
   --muted-on-light: #4d4d4d;
   --muted-on-dark: #c9c9c9;
