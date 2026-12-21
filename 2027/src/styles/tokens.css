@@ -28,9 +28,8 @@
   --card-on-dark: #1a1a1a;
   --focus: #ffb703; /* anel de foco visível nos dois temas */
 
-  /* Tipografia — Geom é a fonte de títulos do legado; os arquivos
-     licenciados entram na Fase 3/5 (TODO). Até lá, Space Grotesk assume
-     os títulos sem mudar a hierarquia. */
+  /* Tipografia — Geom é a fonte de títulos do legado, auto-hospedada
+     (ver fonts.css; família variável do Google Fonts). */
   --font-display: "Geom", "Space Grotesk", "Sora", system-ui, sans-serif;
   --font-body: "Sora", "Space Grotesk", system-ui, sans-serif;
   --font-ui: "Space Grotesk", "Sora", system-ui, sans-serif;

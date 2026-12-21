@@ -47,10 +47,13 @@ const canonical = new URL(caseAlternates(slug)[lang], SITE_URL).href;
   ]}
 >
   <article class="case">
-    <header class="section section--brand case__header">
+    <header
+      class="section section--brand case__header"
+      style={`view-transition-name: case-stage-${slug}`}
+    >
       <div class="container">
         <p class="eyebrow">{data.year} · {data.role}</p>
-        <h1>{data.title}</h1>
+        <h1 style={`view-transition-name: case-title-${slug}`}>{data.title}</h1>
         <p class="lead">{data.description}</p>
         {data.confidential && <p class="case__badge">{t('case.confidentialBadge')}</p>}
         {data.status === 'stub' && <p class="case__badge">{t('projects.stubBadge')}</p>}
@@ -82,7 +85,20 @@ const canonical = new URL(caseAlternates(slug)[lang], SITE_URL).href;
       <section aria-labelledby="case-results-title">
         <h2 id="case-results-title">{t('case.results')}</h2>
         <ul>
-          {data.results.map((result) => <li>{result}</li>)}
+          {
+            data.results.map((result, i) =>
+              i === 0 ? (
+                <li
+                  class="case__result-first"
+                  style={`view-transition-name: case-result-${slug}`}
+                >
+                  {result}
+                </li>
+              ) : (
+                <li>{result}</li>
+              ),
+            )
+          }
         </ul>
       </section>
 

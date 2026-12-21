@@ -117,5 +117,10 @@ function initMotion() {
   });
 }
 
-document.addEventListener('astro:page-load', initMotion);
-document.addEventListener('astro:before-swap', () => ctx?.revert());
+// Navegação é entre documentos (View Transitions nativas): cada página
+// nasce com seu próprio ciclo de vida, sem roteador para limpar.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initMotion);
+} else {
+  initMotion();
+}

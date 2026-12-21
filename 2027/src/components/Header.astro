@@ -14,7 +14,12 @@ const home = homePath(lang);
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="site-header__brand" href={home} aria-label="duar.ch — André Duarch">
+    <a
+      class="site-header__brand site-brand"
+      href={home}
+      aria-label="duar.ch — André Duarch"
+      style="view-transition-name: site-brand"
+    >
       duar<span class="site-header__dot">.</span>ch
     </a>
 
