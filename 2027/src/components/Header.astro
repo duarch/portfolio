@@ -23,30 +23,64 @@ const home = homePath(lang);
       duar<span class="site-header__dot">.</span>ch
     </a>
 
-    <nav class="site-header__nav" aria-label="Principal">
-      <a href={`${home}#projetos`}>{t('nav.projects')}</a>
-      <a href={`${home}#como-trabalho`}>{t('nav.howIWork')}</a>
-      <a href={`${home}#trajetoria`}>{t('nav.journey')}</a>
-      <a href={`${home}#contato`}>{t('nav.contact')}</a>
-    </nav>
+    <button
+      class="site-header__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-header-panel"
+      aria-label={t('nav.menu')}
+    >
+      <span class="site-header__toggle-bar" aria-hidden="true"></span>
+      <span class="site-header__toggle-bar" aria-hidden="true"></span>
+      <span class="site-header__toggle-bar" aria-hidden="true"></span>
+    </button>
 
-    <nav class="site-header__langs" aria-label={t('nav.language')}>
-      {
-        locales.map((loc) => (
-          <a
-            href={alternates[loc]}
-            hreflang={loc}
-            aria-current={loc === lang ? 'page' : undefined}
-            class={loc === lang ? 'is-current' : undefined}
-          >
-            {loc.toUpperCase()}
-            <span class="sr-only"> — {localeNames[loc]}</span>
-          </a>
-        ))
-      }
-    </nav>
+    <div class="site-header__panel" id="site-header-panel">
+      <nav class="site-header__nav" aria-label="Principal">
+        <a href={`${home}#projetos`}>{t('nav.projects')}</a>
+        <a href={`${home}#como-trabalho`}>{t('nav.howIWork')}</a>
+        <a href={`${home}#trajetoria`}>{t('nav.journey')}</a>
+        <a href={`${home}#contato`}>{t('nav.contact')}</a>
+      </nav>
+
+      <nav class="site-header__langs" aria-label={t('nav.language')}>
+        {
+          locales.map((loc) => (
+            <a
+              href={alternates[loc]}
+              hreflang={loc}
+              aria-current={loc === lang ? 'page' : undefined}
+              class={loc === lang ? 'is-current' : undefined}
+            >
+              {loc.toUpperCase()}
+              <span class="sr-only"> — {localeNames[loc]}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
   </div>
 </header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.site-header__toggle');
+  const panel = document.getElementById('site-header-panel');
+  if (toggle && panel) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.classList.toggle('is-open', open);
+    };
+    toggle.addEventListener('click', () =>
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true'),
+    );
+    panel.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+  }
+</script>
 
 <style>
   .site-header {
@@ -120,5 +154,80 @@ const home = homePath(lang);
   .site-header__langs a.is-current {
     color: var(--paper);
     border-color: var(--green);
+  }
+
+  .site-header__panel {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  /* Hambúrguer só no mobile: no desktop o painel é a barra de sempre. */
+  .site-header__toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid rgb(245 245 245 / 0.25);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .site-header__toggle-bar {
+    display: block;
+    height: 2px;
+    background: var(--paper);
+    border-radius: 2px;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  .site-header__toggle[aria-expanded='true'] .site-header__toggle-bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .site-header__toggle[aria-expanded='true'] .site-header__toggle-bar:nth-child(2) {
+    opacity: 0;
+  }
+
+  .site-header__toggle[aria-expanded='true'] .site-header__toggle-bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 720px) {
+    .site-header__toggle {
+      display: flex;
+    }
+
+    .site-header__panel {
+      display: none;
+      flex-basis: 100%;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding-block: var(--space-2) var(--space-1);
+    }
+
+    .site-header__panel.is-open {
+      display: flex;
+    }
+
+    .site-header__nav {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .site-header__nav a {
+      padding: 0.55rem 0.2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header__toggle-bar {
+      transition: none;
+    }
   }
 </style>

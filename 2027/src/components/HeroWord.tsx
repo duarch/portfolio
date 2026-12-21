@@ -22,13 +22,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './HeroWord.css';
 
 export interface HeroWordLabels {
-  assemble: string;
-  reset: string;
   progress: string;
   complete: string;
   piece: string;
   fit: string;
-  caption: string;
 }
 
 interface Props {
@@ -172,19 +169,36 @@ export default function HeroWord({ labels }: Props) {
   const [complete, setComplete] = useState(false);
   const apiRef = useRef<{
     fitPiece: (id: number, manual: boolean) => void;
-    assembleAll: () => void;
-    scatterAll: () => void;
   } | null>(null);
 
   useEffect(() => {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
+    const wrapEl: HTMLDivElement = wrap;
+    const canvasEl: HTMLCanvasElement = canvas;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    // A Geom precisa estar carregada antes de pintar o atlas, senão o
+    // canvas cai no fallback e a palavra sai com outra cara.
+    document.fonts
+      .load('800 100px Geom')
+      .catch(() => undefined)
+      .then(() => {
+        if (!cancelled) cleanup = init();
+      });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+
+    function init(): (() => void) | undefined {
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer = new THREE.WebGLRenderer({ canvas: canvasEl, alpha: true, antialias: true });
     } catch {
       return;
     }
@@ -199,8 +213,8 @@ export default function HeroWord({ labels }: Props) {
 
     const camera = new THREE.PerspectiveCamera(34, 3, 0.1, 100);
     const fitCamera = () => {
-      const w = wrap.clientWidth;
-      const h = wrap.clientHeight;
+      const w = wrapEl.clientWidth;
+      const h = wrapEl.clientHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       const fitH = (ROWS + 2.6) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
@@ -350,9 +364,9 @@ export default function HeroWord({ labels }: Props) {
         gsap.to(wordPlane.material, { opacity: nowComplete ? 1 : 0, duration: 0.45, ease: 'power2.out' });
         gsap.to(material, { opacity: nowComplete ? 0 : 1, duration: 0.45, ease: 'power2.out' });
         if (nowComplete) {
-          wrap.classList.remove('hero-word--sweep');
-          void wrap.offsetWidth;
-          wrap.classList.add('hero-word--sweep');
+          wrapEl.classList.remove('hero-word--sweep');
+          void wrapEl.offsetWidth;
+          wrapEl.classList.add('hero-word--sweep');
         }
       }
     };
@@ -393,22 +407,11 @@ export default function HeroWord({ labels }: Props) {
         const piece = pieces.find((p) => p.id === id);
         if (piece) fitPiece(piece, manual);
       },
-      assembleAll: () => ordered.forEach((p, i) => gsap.delayedCall(i * 0.09, () => fitPiece(p, true))),
-      scatterAll: () => {
-        pieces.forEach((p) => {
-          p.manual = false;
-          if (p.fitted) {
-            p.fitted = false;
-            flyTo(p, p.scatter, p.scatterRot, refresh);
-          }
-        });
-        refresh();
-      },
     };
 
     // Rolagem monta: pin do hero com scrub encaixa peça a peça.
     gsap.registerPlugin(ScrollTrigger);
-    const heroSection = wrap.closest('section');
+    const heroSection = wrapEl.closest('section');
     let scrollTween: ScrollTrigger | undefined;
     if (heroSection) {
       scrollTween = ScrollTrigger.create({
@@ -437,7 +440,7 @@ export default function HeroWord({ labels }: Props) {
     let downPos = { x: 0, y: 0 };
 
     const setPointer = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = canvasEl.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     };
@@ -460,7 +463,7 @@ export default function HeroWord({ labels }: Props) {
       if (piece) {
         dragging = piece;
         gsap.killTweensOf(piece.mesh.position);
-        canvas.setPointerCapture(e.pointerId);
+        canvasEl.setPointerCapture(e.pointerId);
       }
     };
 
@@ -488,10 +491,10 @@ export default function HeroWord({ labels }: Props) {
       }
     };
 
-    canvas.addEventListener('pointerdown', onDown);
-    canvas.addEventListener('pointermove', onMove);
-    canvas.addEventListener('pointerup', onUp);
-    canvas.addEventListener('pointercancel', onUp);
+    canvasEl.addEventListener('pointerdown', onDown);
+    canvasEl.addEventListener('pointermove', onMove);
+    canvasEl.addEventListener('pointerup', onUp);
+    canvasEl.addEventListener('pointercancel', onUp);
 
     let raf = 0;
     let visible = true;
@@ -502,7 +505,7 @@ export default function HeroWord({ labels }: Props) {
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
     });
-    io.observe(wrap);
+    io.observe(wrapEl);
 
     fitCamera();
     render();
@@ -513,17 +516,17 @@ export default function HeroWord({ labels }: Props) {
       fitCamera();
       ScrollTrigger.refresh();
     });
-    ro.observe(wrap);
+    ro.observe(wrapEl);
 
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
       scrollTween?.kill();
-      canvas.removeEventListener('pointerdown', onDown);
-      canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerup', onUp);
-      canvas.removeEventListener('pointercancel', onUp);
+      canvasEl.removeEventListener('pointerdown', onDown);
+      canvasEl.removeEventListener('pointermove', onMove);
+      canvasEl.removeEventListener('pointerup', onUp);
+      canvasEl.removeEventListener('pointercancel', onUp);
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh) obj.geometry.dispose();
       });
@@ -532,6 +535,7 @@ export default function HeroWord({ labels }: Props) {
       renderer.dispose();
       apiRef.current = null;
     };
+    }
   }, []);
 
   const progressText = labels.progress
@@ -540,36 +544,29 @@ export default function HeroWord({ labels }: Props) {
 
   return (
     <div className={`hero-word${ready ? ' hero-word--ready' : ''}`} ref={wrapRef}>
-      <p className="hero-word__text" aria-hidden={ready || undefined} role="img" aria-label={WORD}>
-        {WORD}
-      </p>
-      <canvas ref={canvasRef} className="hero-word__canvas" aria-hidden="true" />
-      <div className="hero-word__sweep" aria-hidden="true" />
-      <div className="hero-word__controls">
-        <p className="hero-word__progress" aria-live="polite">
-          {complete ? labels.complete : progressText}
+      <div className="hero-word__stage">
+        <p className="hero-word__text" aria-hidden={ready || undefined} role="img" aria-label={WORD}>
+          {WORD}
         </p>
-        <div className="hero-word__buttons">
-          <button type="button" className="btn btn--primary" onClick={() => apiRef.current?.assembleAll()}>
-            {labels.assemble}
-          </button>
-          <button type="button" className="btn btn--ghost-light" onClick={() => apiRef.current?.scatterAll()}>
-            {labels.reset}
-          </button>
-        </div>
-        <div className="hero-word__sr-pieces">
-          {Array.from({ length: LOOSE_COUNT }, (_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => apiRef.current?.fitPiece(i, true)}
-            >
-              {labels.fit} — {labels.piece} {i + 1}
-            </button>
-          ))}
-        </div>
+        <canvas ref={canvasRef} className="hero-word__canvas" aria-hidden="true" />
+        <div className="hero-word__sweep" aria-hidden="true" />
       </div>
-      <p className="hero-word__caption">{labels.caption}</p>
+      {/* Sem botões visíveis: a rolagem monta. Progresso e encaixe por
+          teclado ficam disponíveis só para tecnologias assistivas. */}
+      <p className="sr-only" aria-live="polite">
+        {complete ? labels.complete : progressText}
+      </p>
+      <div className="hero-word__sr-pieces">
+        {Array.from({ length: LOOSE_COUNT }, (_, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => apiRef.current?.fitPiece(i, true)}
+          >
+            {labels.fit} — {labels.piece} {i + 1}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,10 +1,15 @@
 /* HeroWord — palavra montável. O texto SSR é o poster; o canvas assume. */
 
 .hero-word {
-  position: relative;
   margin-block: var(--space-3);
-  /* Respiro vertical para as peças soltas ao redor da palavra. */
-  padding-block: clamp(2.2rem, 6vw, 4.2rem);
+}
+
+/* Palco: só a palavra e as peças, sem controles dentro. */
+.hero-word__stage {
+  position: relative;
+  aspect-ratio: 18 / 7.6;
+  display: grid;
+  place-items: center;
 }
 
 .hero-word__text {
@@ -78,34 +83,7 @@
   }
 }
 
-.hero-word__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.hero-word__progress {
-  margin: 0;
-  font-family: var(--font-ui);
-  font-weight: 600;
-}
-
-.hero-word__buttons {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.hero-word__caption {
-  text-align: center;
-  color: var(--muted-on-dark);
-  font-size: 0.9rem;
-  margin-top: var(--space-1);
-}
-
-/* Botões por peça: acessíveis por teclado/leitor de tela, sem poluir o visual. */
+/* Botões por peça: só para teclado/leitor de tela, sem poluir o visual. */
 .hero-word__sr-pieces {
   position: absolute;
   width: 1px;
@@ -125,6 +103,7 @@
   flex-wrap: wrap;
   gap: var(--space-1);
   justify-content: center;
+  margin-top: var(--space-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
