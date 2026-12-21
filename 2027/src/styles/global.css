@@ -257,6 +257,74 @@ svg {
   border-radius: 999px;
 }
 
+/* ==========================================================================
+   View Transitions entre documentos — princípios de Marina Aísa
+   (marinaaisa.com/blog/view-transitions):
+   1. Escolher o que animar: título, superfície e resultado do card
+      viajam para o case; o resto fica ou esmaece.
+   2. Habilitar nas duas páginas (@view-transition), só sem movimento
+      reduzido; sem suporte, o link navega normalmente.
+   3. Nomear cada par (view-transition-name único por página, igual
+      nos dois lados — card h3 ↔ case h1).
+   4. Ajustar a velocidade por classe: o grupo "puzzle" se move junto;
+      snapshots sem par (:only-child) esmaecem mais rápido.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Classes: superfície atrás, texto na frente, tudo no mesmo ritmo. */
+.card,
+.case__header {
+  view-transition-class: puzzle backdrop;
+}
+
+.card h3 a,
+.card .card-result,
+.case__header h1,
+.case__result-first,
+.site-brand {
+  view-transition-class: puzzle foreground;
+}
+
+::view-transition-group(.puzzle) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 0.7, 0.23, 1);
+}
+
+::view-transition-old(.backdrop),
+::view-transition-new(.backdrop) {
+  height: 100%;
+}
+
+::view-transition-group(.foreground) {
+  z-index: 1;
+}
+
+/* Cards sem par na outra página: só esmaecem, sem viajar. */
+::view-transition-old(.puzzle):only-child,
+::view-transition-new(.puzzle):only-child {
+  animation-duration: 150ms;
+}
+
+/* Raiz: crossfade curto para não competir com os elementos pareados. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+/* Movimento reduzido: nenhuma animação de transição de página. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* Movimento reduzido: sem scroll suave, sem transições decorativas.
    O tabuleiro do hero tem branch próprio no island React. */
 @media (prefers-reduced-motion: reduce) {

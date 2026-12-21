@@ -83,6 +83,7 @@ const eras = [1, 2, 3, 4] as const;
           cases.map((entry) => (
             <ProjectCard
               lang={lang}
+              slug={entry.id.split('/').pop() ?? entry.id}
               title={entry.data.title}
               description={entry.data.description}
               result={entry.data.results[0]}

@@ -4,6 +4,7 @@ import { useTranslations } from '../i18n/utils';
 
 interface Props {
   lang: Locale;
+  slug: string;
   title: string;
   description: string;
   result?: string;
@@ -13,14 +14,24 @@ interface Props {
   href: string;
 }
 
-const { lang, title, description, result, stack, year, stub, href } = Astro.props;
+const { lang, slug, title, description, result, stack, year, stub, href } =
+  Astro.props;
 const t = useTranslations(lang);
 ---
 
-<article class="card">
-  <h3><a href={href}>{title}</a></h3>
+{/* Nomes de View Transition pareiam com o CaseLayout (mesmo slug). */}
+<article class="card" style={`view-transition-name: case-stage-${slug}`}>
+  <h3>
+    <a href={href} style={`view-transition-name: case-title-${slug}`}>{title}</a>
+  </h3>
   <p>{description}</p>
-  {result && <p class="card-result">{result}</p>}
+  {
+    result && (
+      <p class="card-result" style={`view-transition-name: case-result-${slug}`}>
+        {result}
+      </p>
+    )
+  }
   <ul class="tag-list" aria-label={t('case.stack')}>
     {stack.slice(0, 4).map((tech) => <li>{tech}</li>)}
   </ul>
