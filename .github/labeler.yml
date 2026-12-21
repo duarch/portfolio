@@ -1,0 +1,11 @@
+# Configuração do actions/labeler, usada por .github/workflows/label.yml.
+# Formato do actions/labeler@v2: label -> padrões de caminho alterados no PR.
+2027:
+  - '2027/**'
+
+documentation:
+  - '**/*.md'
+
+ci:
+  - '.github/**'
+  - '2027/.github/**'
