@@ -169,6 +169,7 @@ function paintWord(ctx: CanvasRenderingContext2D) {
 function buildAtlases(wrapEl: HTMLElement): {
   full: THREE.CanvasTexture;
   bg: THREE.CanvasTexture;
+  word: THREE.CanvasTexture;
   ink: boolean[][];
   repaint: () => void;
 } {
@@ -224,14 +225,19 @@ function buildAtlases(wrapEl: HTMLElement): {
   };
   const full = toTexture(fullCanvas);
   const bg = toTexture(bgCanvas);
+  // Só a palavra, transparente fora das letras: é a cena final limpa,
+  // sem placa — a palavra pousa direto no fundo da página.
+  const word = toTexture(wordCanvas);
   return {
     full,
     bg,
+    word,
     ink,
     repaint: () => {
       paint();
       full.needsUpdate = true;
       bg.needsUpdate = true;
+      word.needsUpdate = true;
     },
   };
 }
@@ -327,7 +333,7 @@ export default function HeroWord({ labels }: Props) {
     // nos buracos das peças soltas.
     const bgPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(COLS, ROWS),
-      new THREE.MeshBasicMaterial({ map: atlases.bg }),
+      new THREE.MeshBasicMaterial({ map: atlases.bg, transparent: true }),
     );
     bgPlane.position.set(0, ROWS / 2, -0.02);
     scene.add(bgPlane);
@@ -377,6 +383,7 @@ export default function HeroWord({ labels }: Props) {
     const holeMaterial = new THREE.MeshBasicMaterial({
       map: atlases.bg,
       color: 0x6f6f82,
+      transparent: true,
     });
 
     const pieces: PieceState[] = [];
@@ -385,8 +392,8 @@ export default function HeroWord({ labels }: Props) {
     scene.add(group);
 
     const scatterSpots: [number, number][] = [
-      [-2.2, 6.4], [3.4, 6.9], [8.2, 6.5], [13.5, 6.8],
-      [1.5, -1.7], [7.6, -2.0], [14.6, -1.6],
+      [-1.0, 5.9], [3.4, 6.0], [8.2, 5.9], [13.5, 6.0],
+      [1.5, -0.7], [7.6, -0.8], [14.6, -0.7],
     ];
     let looseIndex = 0;
 
@@ -460,9 +467,12 @@ export default function HeroWord({ labels }: Props) {
 
     // Cena final limpa: aparece quando as emendas se dissolvem — é aqui
     // que a transparência entra (as peças somem sobre a imagem final).
+    // O plano usa o atlas só da palavra (transparente fora das letras) e
+    // o fundo do tabuleiro sai junto: no estado final não sobra placa,
+    // a palavra fica direto sobre o fundo da página.
     const wordPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(COLS, ROWS),
-      new THREE.MeshBasicMaterial({ map: atlases.full, transparent: true, opacity: 0, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ map: atlases.word, transparent: true, opacity: 0, depthWrite: false }),
     );
     wordPlane.position.set(0, ROWS / 2, DEPTH + 0.06);
     scene.add(wordPlane);
@@ -480,6 +490,18 @@ export default function HeroWord({ labels }: Props) {
         faceMaterial.transparent = true;
         sideMaterial.transparent = true;
         gsap.to(wordPlane.material, { opacity: nowComplete ? 1 : 0, duration: 0.45, ease: 'power2.out' });
+        // A placa sai com as peças: fundo do tabuleiro, buracos e sombra
+        // dissolvem no mesmo gesto, e voltam se a montagem desfizer.
+        gsap.to([bgPlane.material, holeMaterial], {
+          opacity: nowComplete ? 0 : 1,
+          duration: 0.45,
+          ease: 'power2.out',
+        });
+        gsap.to(shadowPlane.material, {
+          opacity: nowComplete ? 0 : 0.32,
+          duration: 0.45,
+          ease: 'power2.out',
+        });
         gsap.to([faceMaterial, sideMaterial], {
           opacity: nowComplete ? 0 : 1,
           duration: 0.45,
