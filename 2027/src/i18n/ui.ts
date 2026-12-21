@@ -25,6 +25,7 @@ const pt = {
   'nav.journey': 'Trajetória',
   'nav.contact': 'Contato',
   'nav.language': 'Idioma',
+  'nav.menu': 'Menu',
   'hero.eyebrow': 'André Duarch · desenvolvedor full-stack · Brasília, DF',
   'hero.title': 'Sou a peça que falta no seu time',
   'hero.lead':
@@ -134,6 +135,7 @@ const en: Dictionary = {
   'nav.journey': 'Journey',
   'nav.contact': 'Contact',
   'nav.language': 'Language',
+  'nav.menu': 'Menu',
   'hero.eyebrow': 'André Duarch · full-stack developer · Brasília, Brazil',
   'hero.title': 'I am the missing piece on your team',
   'hero.lead':
@@ -240,6 +242,7 @@ const es: Dictionary = {
   'nav.journey': 'Trayectoria',
   'nav.contact': 'Contacto',
   'nav.language': 'Idioma',
+  'nav.menu': 'Menú',
   'hero.eyebrow': 'André Duarch · desarrollador full-stack · Brasilia, Brasil',
   'hero.title': 'Soy la pieza que falta en tu equipo',
   'hero.lead':
