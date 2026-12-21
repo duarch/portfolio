@@ -116,29 +116,90 @@ function pieceShape(
   return s;
 }
 
-function buildAtlas(): { texture: THREE.CanvasTexture; ink: boolean[][] } {
-  const W = 1800;
-  const H = 520;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d')!;
-  ctx.clearRect(0, 0, W, H);
+const ATLAS_W = 1800;
+const ATLAS_H = 500;
+
+/**
+ * Gradiente de fundo da faixa do hero (135deg, #002d88 → #5b0069),
+ * recortado para a área do canvas: a face de cada peça é um snapshot da
+ * sua posição final (fundo + letra), então o fundo pintado no atlas
+ * precisa coincidir com o fundo CSS atrás do canvas.
+ */
+function bgGradient(
+  ctx: CanvasRenderingContext2D,
+  wrapEl: HTMLElement,
+): CanvasGradient {
+  const section = wrapEl.closest('section');
+  const canvasRect = wrapEl.getBoundingClientRect();
+  const sectionRect = section?.getBoundingClientRect() ?? canvasRect;
+  // Eixo de 135deg em coordenadas CSS (y para baixo): aponta p/ baixo-direita.
+  const d = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
+  const L =
+    Math.abs(sectionRect.width * d.x) + Math.abs(sectionRect.height * d.y);
+  const center = {
+    x: sectionRect.left + sectionRect.width / 2,
+    y: sectionRect.top + sectionRect.height / 2,
+  };
+  const toAtlas = (px: number, py: number) => ({
+    x: ((px - canvasRect.left) / canvasRect.width) * ATLAS_W,
+    y: ((py - canvasRect.top) / canvasRect.height) * ATLAS_H,
+  });
+  const p0 = toAtlas(center.x - d.x * (L / 2), center.y - d.y * (L / 2));
+  const p1 = toAtlas(center.x + d.x * (L / 2), center.y + d.y * (L / 2));
+  const grad = ctx.createLinearGradient(p0.x, p0.y, p1.x, p1.y);
+  grad.addColorStop(0, '#002d88');
+  grad.addColorStop(1, '#5b0069');
+  return grad;
+}
+
+function paintWord(ctx: CanvasRenderingContext2D) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '800 400px Geom, "Space Grotesk", sans-serif';
-  const grad = ctx.createLinearGradient(0, 0, W, 0);
+  ctx.font = '800 380px Geom, "Space Grotesk", sans-serif';
+  const grad = ctx.createLinearGradient(0, 0, ATLAS_W, 0);
   grad.addColorStop(0, '#3a86ff');
   grad.addColorStop(0.35, '#7b4dff');
   grad.addColorStop(0.62, '#c44dff');
   grad.addColorStop(0.85, '#ff5c8a');
   grad.addColorStop(1, '#ff8a5c');
   ctx.fillStyle = grad;
-  ctx.fillText(WORD, W / 2, H / 2 + 12);
+  ctx.fillText(WORD, ATLAS_W / 2, ATLAS_H / 2 + 10);
+}
 
-  const cellW = W / COLS;
-  const cellH = H / ROWS;
-  const img = ctx.getImageData(0, 0, W, H).data;
+function buildAtlases(wrapEl: HTMLElement): {
+  full: THREE.CanvasTexture;
+  bg: THREE.CanvasTexture;
+  ink: boolean[][];
+  repaint: () => void;
+} {
+  const make = () => {
+    const c = document.createElement('canvas');
+    c.width = ATLAS_W;
+    c.height = ATLAS_H;
+    return c;
+  };
+  const fullCanvas = make();
+  const bgCanvas = make();
+  const wordCanvas = make();
+
+  const paint = () => {
+    const bgCtx = bgCanvas.getContext('2d')!;
+    bgCtx.fillStyle = bgGradient(bgCtx, wrapEl);
+    bgCtx.fillRect(0, 0, ATLAS_W, ATLAS_H);
+
+    const fullCtx = fullCanvas.getContext('2d')!;
+    fullCtx.drawImage(bgCanvas, 0, 0);
+    paintWord(fullCtx);
+
+    const wordCtx = wordCanvas.getContext('2d')!;
+    wordCtx.clearRect(0, 0, ATLAS_W, ATLAS_H);
+    paintWord(wordCtx);
+  };
+  paint();
+
+  const cellW = ATLAS_W / COLS;
+  const cellH = ATLAS_H / ROWS;
+  const img = wordCanvas.getContext('2d')!.getImageData(0, 0, ATLAS_W, ATLAS_H).data;
   const ink: boolean[][] = [];
   for (let r = 0; r < ROWS; r++) {
     ink.push([]);
@@ -148,17 +209,31 @@ function buildAtlas(): { texture: THREE.CanvasTexture; ink: boolean[][] } {
       for (let y = Math.floor(r * cellH); y < (r + 1) * cellH; y += 6) {
         for (let x = Math.floor(c * cellW); x < (c + 1) * cellW; x += 6) {
           total++;
-          if (img[(y * W + x) * 4 + 3] > 40) covered++;
+          if (img[(y * ATLAS_W + x) * 4 + 3] > 40) covered++;
         }
       }
       ink[r].push(covered / total > 0.03);
     }
   }
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return { texture, ink };
+  const toTexture = (c: HTMLCanvasElement) => {
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  };
+  const full = toTexture(fullCanvas);
+  const bg = toTexture(bgCanvas);
+  return {
+    full,
+    bg,
+    ink,
+    repaint: () => {
+      paint();
+      full.needsUpdate = true;
+      bg.needsUpdate = true;
+    },
+  };
 }
 
 export default function HeroWord({ labels }: Props) {
@@ -205,7 +280,8 @@ export default function HeroWord({ labels }: Props) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // Sem tone mapping: as faces precisam casar com o fundo CSS.
+    renderer.toneMapping = THREE.NoToneMapping;
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -224,7 +300,7 @@ export default function HeroWord({ labels }: Props) {
       camera.updateProjectionMatrix();
     };
 
-    const light = new THREE.DirectionalLight(0xffffff, 2.2);
+    const light = new THREE.DirectionalLight(0xffffff, 0.5);
     light.position.set(4, 9, 10);
     light.castShadow = true;
     light.shadow.mapSize.set(1024, 1024);
@@ -234,24 +310,35 @@ export default function HeroWord({ labels }: Props) {
     light.shadow.camera.top = 10;
     light.shadow.camera.bottom = -4;
     scene.add(light);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
 
     const shadowPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(COLS + 8, ROWS + 6),
       new THREE.ShadowMaterial({ opacity: 0.32 }),
     );
-    shadowPlane.position.set(0, ROWS / 2, -0.55);
+    shadowPlane.position.set(0, ROWS / 2, 0.012);
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
-    const { texture, ink } = buildAtlas();
+    const atlases = buildAtlases(wrapEl);
+    const { ink } = atlases;
+
+    // Fundo do tabuleiro: só o gradiente, sem a palavra — é o que aparece
+    // nos buracos das peças soltas.
+    const bgPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(COLS, ROWS),
+      new THREE.MeshBasicMaterial({ map: atlases.bg }),
+    );
+    bgPlane.position.set(0, ROWS / 2, -0.02);
+    scene.add(bgPlane);
 
     const edgeFor = (c: number, r: number, dir: 'top' | 'right' | 'bottom' | 'left'): EdgeSign => {
       const dc = dir === 'right' ? 1 : dir === 'left' ? -1 : 0;
       const dr = dir === 'bottom' ? 1 : dir === 'top' ? -1 : 0;
       const nc = c + dc;
       const nr = r + dr;
-      if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS || !ink[nr][nc]) return 0;
+      // Tabuleiro completo: só a borda externa é reta.
+      if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS) return 0;
       // Aresta compartilhada: sinal único por par, invertido do outro lado.
       const key = dir === 'right' || dir === 'left' ? [Math.min(c, nc), r, 0] : [c, Math.min(r, nr), 1];
       const sign = hashSign(key[0] * 31 + key[2], key[1] * 17 + key[2]);
@@ -271,14 +358,25 @@ export default function HeroWord({ labels }: Props) {
       looseKeys.add(`${cell.c},${cell.r}`);
     }
 
-    const material = new THREE.MeshPhysicalMaterial({
-      map: texture,
-      transparent: true,
-      roughness: 0.34,
+    // Peças sólidas, sem transparência: a face é o snapshot da posição
+    // final (fundo + letra). A transparência só entra no fim da cena,
+    // quando as emendas se dissolvem na palavra limpa.
+    const faceMaterial = new THREE.MeshPhysicalMaterial({
+      map: atlases.full,
+      roughness: 0.38,
       metalness: 0.05,
-      clearcoat: 0.65,
+      clearcoat: 0.5,
       clearcoatRoughness: 0.35,
-      alphaTest: 0.02,
+      envMapIntensity: 0.25,
+    });
+    const sideMaterial = new THREE.MeshStandardMaterial({
+      color: 0x241243,
+      roughness: 0.6,
+      envMapIntensity: 0.25,
+    });
+    const holeMaterial = new THREE.MeshBasicMaterial({
+      map: atlases.bg,
+      color: 0x6f6f82,
     });
 
     const pieces: PieceState[] = [];
@@ -292,7 +390,11 @@ export default function HeroWord({ labels }: Props) {
     ];
     let looseIndex = 0;
 
-    for (const { c, r } of inkCells) {
+    const allCells: { c: number; r: number }[] = [];
+    for (let r = 0; r < ROWS; r++)
+      for (let c = 0; c < COLS; c++) allCells.push({ c, r });
+
+    for (const { c, r } of allCells) {
       const shape = pieceShape(c, r, {
         top: edgeFor(c, r, 'top'),
         right: edgeFor(c, r, 'right'),
@@ -316,7 +418,7 @@ export default function HeroWord({ labels }: Props) {
       }
       geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 
-      const mesh = new THREE.Mesh(geo, material);
+      const mesh = new THREE.Mesh(geo, [faceMaterial, sideMaterial]);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       group.add(mesh);
@@ -324,6 +426,19 @@ export default function HeroWord({ labels }: Props) {
       const isLoose = looseKeys.has(`${c},${r}`);
       const home = new THREE.Vector3(0, 0, 0);
       if (isLoose) {
+        // Buraco da peça: o encaixe vazio, um pouco mais escuro que o fundo.
+        const holeGeo = new THREE.ShapeGeometry(shape, 10);
+        const hPos = holeGeo.attributes.position;
+        const hUv = new Float32Array(hPos.count * 2);
+        for (let i = 0; i < hPos.count; i++) {
+          hUv[i * 2] = hPos.getX(i) / COLS;
+          hUv[i * 2 + 1] = hPos.getY(i) / ROWS;
+        }
+        holeGeo.setAttribute('uv', new THREE.BufferAttribute(hUv, 2));
+        const hole = new THREE.Mesh(holeGeo, holeMaterial);
+        hole.position.z = 0.005;
+        group.add(hole);
+        mesh.userData.hole = hole;
         const [sx, sy] = scatterSpots[looseIndex % scatterSpots.length];
         const piece: PieceState = {
           id: pieces.length,
@@ -343,10 +458,11 @@ export default function HeroWord({ labels }: Props) {
       }
     }
 
-    // Palavra limpa final: aparece quando as emendas se dissolvem.
+    // Cena final limpa: aparece quando as emendas se dissolvem — é aqui
+    // que a transparência entra (as peças somem sobre a imagem final).
     const wordPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(COLS, ROWS),
-      new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ map: atlases.full, transparent: true, opacity: 0, depthWrite: false }),
     );
     wordPlane.position.set(0, ROWS / 2, DEPTH + 0.06);
     scene.add(wordPlane);
@@ -361,8 +477,20 @@ export default function HeroWord({ labels }: Props) {
       if (nowComplete !== isComplete) {
         isComplete = nowComplete;
         setComplete(nowComplete);
+        faceMaterial.transparent = true;
+        sideMaterial.transparent = true;
         gsap.to(wordPlane.material, { opacity: nowComplete ? 1 : 0, duration: 0.45, ease: 'power2.out' });
-        gsap.to(material, { opacity: nowComplete ? 0 : 1, duration: 0.45, ease: 'power2.out' });
+        gsap.to([faceMaterial, sideMaterial], {
+          opacity: nowComplete ? 0 : 1,
+          duration: 0.45,
+          ease: 'power2.out',
+          onComplete: () => {
+            if (!isComplete) {
+              faceMaterial.transparent = false;
+              sideMaterial.transparent = false;
+            }
+          },
+        });
         if (nowComplete) {
           wrapEl.classList.remove('hero-word--sweep');
           void wrapEl.offsetWidth;
@@ -391,13 +519,19 @@ export default function HeroWord({ labels }: Props) {
       if (piece.fitted) return;
       piece.fitted = true;
       if (manual) piece.manual = true;
-      flyTo(piece, piece.home, 0, refresh);
+      flyTo(piece, piece.home, 0, () => {
+        const hole = piece.mesh.userData.hole as THREE.Mesh | undefined;
+        if (hole) hole.visible = false;
+        refresh();
+      });
       refresh();
     };
 
     const unfitPiece = (piece: PieceState) => {
       if (!piece.fitted || piece.manual) return;
       piece.fitted = false;
+      const hole = piece.mesh.userData.hole as THREE.Mesh | undefined;
+      if (hole) hole.visible = true;
       flyTo(piece, piece.scatter, piece.scatterRot, refresh);
       refresh();
     };
@@ -512,9 +646,14 @@ export default function HeroWord({ labels }: Props) {
     setReady(true);
     refresh();
 
+    let repaintTimer = 0;
     const ro = new ResizeObserver(() => {
       fitCamera();
       ScrollTrigger.refresh();
+      // O recorte do gradiente depende da geometria da faixa: repinta
+      // quando o redimensionamento assenta.
+      window.clearTimeout(repaintTimer);
+      repaintTimer = window.setTimeout(() => atlases.repaint(), 250);
     });
     ro.observe(wrapEl);
 
@@ -530,8 +669,11 @@ export default function HeroWord({ labels }: Props) {
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh) obj.geometry.dispose();
       });
-      material.dispose();
-      texture.dispose();
+      faceMaterial.dispose();
+      sideMaterial.dispose();
+      holeMaterial.dispose();
+      atlases.full.dispose();
+      atlases.bg.dispose();
       renderer.dispose();
       apiRef.current = null;
     };
