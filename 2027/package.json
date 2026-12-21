@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "quality": "node scripts/quality.mjs"
+    "quality": "node scripts/quality.mjs",
+    "prebuild": "node scripts/materialize-assets.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
