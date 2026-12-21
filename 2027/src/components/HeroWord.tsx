@@ -367,13 +367,15 @@ export default function HeroWord({ labels }: Props) {
     // Peças sólidas, sem transparência: a face é o snapshot da posição
     // final (fundo + letra). A transparência só entra no fim da cena,
     // quando as emendas se dissolvem na palavra limpa.
+    // Acabamento fosco, como o logo do protótipo: sem brilho especular
+    // no início da cena — o único brilho é a varredura ao completar.
     const faceMaterial = new THREE.MeshPhysicalMaterial({
       map: atlases.full,
-      roughness: 0.38,
+      roughness: 0.55,
       metalness: 0.05,
-      clearcoat: 0.5,
-      clearcoatRoughness: 0.35,
-      envMapIntensity: 0.25,
+      clearcoat: 0.15,
+      clearcoatRoughness: 0.5,
+      envMapIntensity: 0.12,
     });
     const sideMaterial = new THREE.MeshStandardMaterial({
       color: 0x241243,
@@ -549,13 +551,34 @@ export default function HeroWord({ labels }: Props) {
       refresh();
     };
 
-    const unfitPiece = (piece: PieceState) => {
-      if (!piece.fitted || piece.manual) return;
-      piece.fitted = false;
-      const hole = piece.mesh.userData.hole as THREE.Mesh | undefined;
-      if (hole) hole.visible = true;
-      flyTo(piece, piece.scatter, piece.scatterRot, refresh);
-      refresh();
+    // Montagem contínua, como no protótipo: a posição de cada peça é
+    // função direta do progresso da rolagem (sem voos discretos) — a
+    // peça desliza da dispersão ao encaixe com um arco suave, e desfaz
+    // pelo mesmo caminho ao rolar de volta.
+    let scrubProgress = 0;
+    const applyScrub = (progress: number) => {
+      scrubProgress = progress;
+      let changed = false;
+      ordered.forEach((piece, i) => {
+        if (piece.manual) return;
+        const raw = THREE.MathUtils.clamp(progress * ordered.length - i, 0, 1);
+        const e = raw * raw * (3 - 2 * raw);
+        const arc = Math.sin(e * Math.PI);
+        piece.mesh.position.set(
+          THREE.MathUtils.lerp(piece.scatter.x, piece.home.x, e),
+          THREE.MathUtils.lerp(piece.scatter.y, piece.home.y, e) + arc * 0.55,
+          THREE.MathUtils.lerp(piece.scatter.z, piece.home.z, e) + arc * 0.35,
+        );
+        piece.mesh.rotation.z = piece.scatterRot * (1 - e);
+        const fitted = raw >= 1;
+        if (fitted !== piece.fitted) {
+          piece.fitted = fitted;
+          changed = true;
+        }
+        const hole = piece.mesh.userData.hole as THREE.Mesh | undefined;
+        if (hole) hole.visible = raw < 0.92;
+      });
+      if (changed) refresh();
     };
 
     apiRef.current = {
@@ -565,7 +588,8 @@ export default function HeroWord({ labels }: Props) {
       },
     };
 
-    // Rolagem monta: pin do hero com scrub encaixa peça a peça.
+    // Rolagem monta: pin do hero; o progresso dirige as peças de forma
+    // contínua (applyScrub), como no protótipo validado.
     gsap.registerPlugin(ScrollTrigger);
     const heroSection = wrapEl.closest('section');
     let scrollTween: ScrollTrigger | undefined;
@@ -576,13 +600,7 @@ export default function HeroWord({ labels }: Props) {
         end: '+=130%',
         pin: true,
         scrub: 0.6,
-        onUpdate: (self) => {
-          const target = Math.round(self.progress * ordered.length);
-          ordered.forEach((piece, i) => {
-            if (i < target) fitPiece(piece, false);
-            else unfitPiece(piece);
-          });
-        },
+        onUpdate: (self) => applyScrub(self.progress),
       });
     }
 
@@ -623,8 +641,21 @@ export default function HeroWord({ labels }: Props) {
       }
     };
 
+    let hovered: PieceState | null = null;
     const onMove = (e: PointerEvent) => {
-      if (!dragging) return;
+      if (!dragging) {
+        // Hover levanta a peça solta, como no protótipo (só mouse).
+        if (e.pointerType === 'mouse') {
+          const piece = pick(e);
+          if (piece !== hovered) {
+            if (hovered) gsap.to(hovered.mesh.scale, { x: 1, y: 1, z: 1, duration: 0.25 });
+            hovered = piece;
+            if (hovered) gsap.to(hovered.mesh.scale, { x: 1.04, y: 1.04, z: 1.04, duration: 0.25 });
+            canvasEl.style.cursor = hovered ? 'grab' : '';
+          }
+        }
+        return;
+      }
       setPointer(e);
       raycaster.setFromCamera(pointer, camera);
       if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
@@ -643,7 +674,8 @@ export default function HeroWord({ labels }: Props) {
       if (distHome < 0.85 || (moved < 8 && performance.now() - downAt < 350)) {
         fitPiece(piece, true);
       } else {
-        flyTo(piece, piece.scatter, piece.scatterRot);
+        // Solta sem encaixar: volta ao controle da rolagem.
+        flyTo(piece, piece.scatter, piece.scatterRot, () => applyScrub(scrubProgress));
       }
     };
 
