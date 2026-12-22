@@ -1,8 +1,9 @@
-# duar.ch — Portfólio 2027 (Fase 2: fundação)
+# duar.ch — Portfólio 2027 (Fase 3 concluída; próxima: Fase 4)
 
-Fundação do portfólio 2027 de André Duarch: Astro SSG + islands React +
-TypeScript, com i18n por rotas, case studies em MDX validados por schema e
-o tabuleiro de quebra-cabeça jogável em 2D como fallback da futura cena 3D.
+Portfólio 2027 de André Duarch: Astro SSG + islands React + TypeScript,
+i18n por rotas, case studies em MDX validados por schema e o hero
+"Duarch" montável em 3D (peças clássicas sólidas, montagem contínua por
+rolagem, Geom auto-hospedada), no ar como preview em duar.ch/2027.
 
 Estudo e decisões que originaram este código:
 `~/workspace/research_notes/portfolio-2027/report.md` (Fase 0 encerrada em
@@ -34,8 +35,8 @@ src/
   layouts/BaseLayout.astro Head/SEO/OG/JSON-LD, skip link, header/footer
   layouts/CaseLayout.astro Página de case (métricas com fonte, resultados, links)
   components/HomePage.astro  Home compartilhada pelos três idiomas
-  components/HeroPuzzle.tsx  Island React: tabuleiro 2D jogável (fallback)
-  components/PuzzleScene3D.tsx  CONTRATO da cena 3D (Fase 3) — placeholder
+  components/HeroWord.tsx    Hero 3D: palavra montável (Three.js)
+  components/SectionPuzzle.tsx  Montagem por seção (buraco + peça)
   lib/puzzle.ts            Geometria determinística das peças (2D hoje, 3D depois)
   lib/seo.ts               JSON-LD Person + CreativeWork
   styles/tokens.css        Identidade preservada (cores, fontes, raio, motion)
@@ -76,13 +77,16 @@ public/                    favicon, OG placeholder, robots.txt
 
 ## O que falta (próximas fases)
 
-### Fase 3 — Hero 3D e movimento
-- Implementar `PuzzleScene3D` (Three.js/R3F): peças extrudadas com bevel,
-  UV em espaço do tabuleiro, clearcoat, snap coreografado, drag + teclado,
-  `frameloop="demand"`, merge das peças encaixadas. Critério: 60fps no
-  iPhone do André; o fallback 2D atual permanece.
-- Tokens de motion (GSAP) nas seções; View Transitions card → case.
-- Arquivos licenciados da fonte **Geom** (hoje o fallback é Space Grotesk).
+### Fase 3 — Hero 3D e movimento ✅ (2026-12-21)
+- Hero "Duarch" em Geom montável: tabuleiro completo de peças clássicas
+  sólidas (face = snapshot da posição final), montagem contínua dirigida
+  pela rolagem, toque/arrasto/teclado, fim sem placa e com varredura de
+  luz. Protótipo v6 validado pelo André e integrado (PRs #16–#23).
+- Tokens de motion (GSAP) nas seções; montagem por seção (buraco + peça).
+- View Transitions nativas card → case (princípios da Marina Aísa).
+- Geom auto-hospedada (Google Fonts); binários materializados no build.
+- Pendente da fase: julgamento do André no aparelho (fps real — critério
+  de 60fps ainda sem número medido) e ajustes finos.
 
 ### Fase 4 — Conteúdo e dataviz
 - Promover Siglas, bbdv e Canindé de stub a case completo (PT/EN/ES).
