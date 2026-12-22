@@ -128,9 +128,13 @@ const ATLAS_H = 500;
 function bgGradient(
   ctx: CanvasRenderingContext2D,
   wrapEl: HTMLElement,
+  boardRect: { left: number; top: number; width: number; height: number },
 ): CanvasGradient {
   const section = wrapEl.closest('section');
-  const canvasRect = wrapEl.getBoundingClientRect();
+  // O atlas cobre o tabuleiro (18×5), não o canvas inteiro: o recorte do
+  // gradiente precisa mapear para o retângulo do tabuleiro na tela,
+  // senão o fundo das peças não casa com o fundo CSS e o palco aparece.
+  const canvasRect = boardRect;
   const sectionRect = section?.getBoundingClientRect() ?? canvasRect;
   // Eixo de 135deg em coordenadas CSS (y para baixo): aponta p/ baixo-direita.
   const d = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
@@ -166,7 +170,10 @@ function paintWord(ctx: CanvasRenderingContext2D) {
   ctx.fillText(WORD, ATLAS_W / 2, ATLAS_H / 2 + 10);
 }
 
-function buildAtlases(wrapEl: HTMLElement): {
+function buildAtlases(
+  wrapEl: HTMLElement,
+  getBoardRect: () => { left: number; top: number; width: number; height: number },
+): {
   full: THREE.CanvasTexture;
   bg: THREE.CanvasTexture;
   word: THREE.CanvasTexture;
@@ -185,7 +192,7 @@ function buildAtlases(wrapEl: HTMLElement): {
 
   const paint = () => {
     const bgCtx = bgCanvas.getContext('2d')!;
-    bgCtx.fillStyle = bgGradient(bgCtx, wrapEl);
+    bgCtx.fillStyle = bgGradient(bgCtx, wrapEl, getBoardRect());
     bgCtx.fillRect(0, 0, ATLAS_W, ATLAS_H);
 
     const fullCtx = fullCanvas.getContext('2d')!;
@@ -294,6 +301,8 @@ export default function HeroWord({ labels }: Props) {
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
     const camera = new THREE.PerspectiveCamera(34, 3, 0.1, 100);
+    let visW = COLS + 2.4;
+    let visH = ROWS + 2.6;
     const fitCamera = () => {
       const w = wrapEl.clientWidth;
       const h = wrapEl.clientHeight;
@@ -304,9 +313,24 @@ export default function HeroWord({ labels }: Props) {
       camera.position.set(0, ROWS / 2, Math.max(fitH, fitW));
       camera.lookAt(0, ROWS / 2, 0);
       camera.updateProjectionMatrix();
+      visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+      visW = visH * camera.aspect;
+    };
+    // Retângulo do tabuleiro na tela (px de viewport), para o recorte
+    // do gradiente casar com o fundo CSS atrás do canvas.
+    const getBoardRect = () => {
+      const rect = wrapEl.getBoundingClientRect();
+      const bw = (COLS / visW) * rect.width;
+      const bh = (ROWS / visH) * rect.height;
+      return {
+        left: rect.left + (rect.width - bw) / 2,
+        top: rect.top + (rect.height - bh) / 2,
+        width: bw,
+        height: bh,
+      };
     };
 
-    const light = new THREE.DirectionalLight(0xffffff, 0.5);
+    const light = new THREE.DirectionalLight(0xffffff, 0.35);
     light.position.set(4, 9, 10);
     light.castShadow = true;
     light.shadow.mapSize.set(1024, 1024);
@@ -316,7 +340,7 @@ export default function HeroWord({ labels }: Props) {
     light.shadow.camera.top = 10;
     light.shadow.camera.bottom = -4;
     scene.add(light);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
 
     const shadowPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(COLS + 8, ROWS + 6),
@@ -326,7 +350,8 @@ export default function HeroWord({ labels }: Props) {
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
-    const atlases = buildAtlases(wrapEl);
+    fitCamera();
+    const atlases = buildAtlases(wrapEl, getBoardRect);
     const { ink } = atlases;
 
     // Fundo do tabuleiro: só o gradiente, sem a palavra — é o que aparece
@@ -356,13 +381,22 @@ export default function HeroWord({ labels }: Props) {
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++) if (ink[r][c]) inkCells.push({ c, r });
 
-    // Peças soltas: espalhadas pela palavra, da esquerda para a direita.
-    const sorted = [...inkCells].sort((a, b) => a.c - b.c || a.r - b.r);
+    // Peças soltas: espalhadas pela palavra em duas dimensões — uma por
+    // faixa de colunas, alternando a linha para não enfileirar os buracos.
     const looseKeys = new Set<string>();
+    const rowPreference = [2, 1, 3, 0, 4];
     for (let i = 0; i < LOOSE_COUNT; i++) {
-      const cell = sorted[Math.floor((i + 0.5) * (sorted.length / LOOSE_COUNT))];
+      const c0 = Math.floor((i * COLS) / LOOSE_COUNT);
+      const c1 = Math.floor(((i + 1) * COLS) / LOOSE_COUNT);
+      const band = inkCells.filter((cell) => cell.c >= c0 && cell.c < c1);
+      const wantedRow = rowPreference[i % rowPreference.length];
+      const cell =
+        band.find((b) => b.r === wantedRow) ??
+        band[Math.floor(band.length / 2)] ??
+        inkCells[Math.floor((i + 0.5) * (inkCells.length / LOOSE_COUNT))];
       looseKeys.add(`${cell.c},${cell.r}`);
     }
+    const looseOrder = new Map([...looseKeys].map((key, i) => [key, i]));
 
     // Peças sólidas, sem transparência: a face é o snapshot da posição
     // final (fundo + letra). A transparência só entra no fim da cena,
@@ -393,9 +427,11 @@ export default function HeroWord({ labels }: Props) {
     group.position.x = -COLS / 2;
     scene.add(group);
 
+    // Dispersão dentro do enquadramento em qualquer proporção: margens
+    // visíveis são ~1,2 unidade nas laterais e ~1,3 em cima/embaixo.
     const scatterSpots: [number, number][] = [
-      [-1.0, 5.9], [3.4, 6.0], [8.2, 5.9], [13.5, 6.0],
-      [1.5, -0.7], [7.6, -0.8], [14.6, -0.7],
+      [0.6, 5.25], [4.6, -0.85], [7.8, 5.25], [11.2, -0.85],
+      [14.8, 5.25], [2.4, -0.85], [16.2, -0.85],
     ];
     let looseIndex = 0;
 
@@ -457,7 +493,7 @@ export default function HeroWord({ labels }: Props) {
           scatterRot: (looseIndex % 2 === 0 ? 1 : -1) * (0.25 + looseIndex * 0.06),
           fitted: false,
           manual: false,
-          order: looseIndex,
+          order: looseOrder.get(`${c},${r}`) ?? looseIndex,
         };
         mesh.position.copy(piece.scatter);
         mesh.rotation.z = piece.scatterRot;
